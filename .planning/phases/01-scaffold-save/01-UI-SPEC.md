@@ -1,10 +1,11 @@
 ---
 phase: 1
 slug: scaffold-save
-status: draft
+status: approved
 shadcn_initialized: false
 preset: pending-init
 created: 2026-05-21
+reviewed_at: 2026-05-21
 ---
 
 # Phase 1 — UI Design Contract: Scaffold & Save
@@ -70,6 +71,7 @@ Phase 1 is single-column. Phase 5 introduces the three-pane resizable ultrawide 
 | Form container | White card, `rounded-lg border bg-card p-6 shadow-sm` | Visually separates create form from page background |
 | Table container | `rounded-lg border bg-card` below form | Matches form card elevation; 32px gap between them (`mt-8`) |
 | Column structure | Single `<main>` column, no sidebar | Phase 5 wraps this in a resizable panel |
+| Primary focal point | The "Save Deadline" button (`<Button type="submit">`) is the page's primary visual anchor — it is the only element using `bg-primary` (accent blue) and must remain visually dominant relative to all surrounding elements |
 
 ---
 
@@ -80,16 +82,18 @@ Four sizes, two weights. System stack only (SAFE-09).
 | Role | Size | Weight | Line Height | Tailwind |
 |------|------|--------|-------------|---------|
 | Body | 14px | 400 (regular) | 1.5 | `text-sm` |
-| Label | 14px | 500 (medium) | 1.4 | `text-sm font-medium` |
 | Heading | 20px | 600 (semibold) | 1.2 | `text-xl font-semibold` |
 | Display | 28px | 600 (semibold) | 1.2 | `text-2xl font-semibold` |
+| Small / Badge | 12px | 600 (semibold) | 1.4 | `text-xs font-semibold` |
 
 Page title ("Case Calendar"): Display (28px / 600).
 Form section heading ("Add Deadline"): Heading (20px / 600).
-Table column headers: Label (14px / 500), uppercase tracking-wide (`text-xs font-medium uppercase tracking-wide`).
+Table column headers: `text-xs font-semibold uppercase tracking-wide text-muted-foreground`.
 Table cell text: Body (14px / 400).
 Error banner message: Body (14px / 400).
-Badge text: 12px / 500 (`text-xs font-medium`).
+Badge text: 12px / 600 (`text-xs font-semibold`).
+Form field labels: 14px / 600 (`text-sm font-semibold`).
+Empty state heading: Body (14px / 400).
 
 ---
 
@@ -170,7 +174,7 @@ Minimal table rendered by TanStack Query (`useQuery(['deadlines'], GET /api/dead
 | Type | 180px | 12px color dot + type name text |
 | Description | flexible (2fr) | Description text; `truncate max-w-xs`; muted if empty ("—") |
 
-Column header: `text-xs font-medium uppercase tracking-wide text-muted-foreground`.
+Column header: `text-xs font-semibold uppercase tracking-wide text-muted-foreground`.
 Table row: `border-b last:border-0 hover:bg-muted/50 transition-colors`.
 Row height: 48px (`h-12`).
 Sort order: newest created_at first (server returns in this order; no client-side sort in Phase 1).
@@ -189,7 +193,7 @@ Create one above.
 ```
 
 Visual treatment:
-- Heading line: `text-sm font-medium text-foreground`
+- Heading line: `text-sm font-semibold text-foreground`
 - Body line: `text-sm text-muted-foreground`
 - No illustration, no icon (Phase 1 minimalism)
 - Centered horizontally and vertically within the table card
