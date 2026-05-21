@@ -162,17 +162,99 @@ Explicitly excluded. Documented to prevent scope creep.
 
 ## Traceability
 
-Empty initially. Populated during roadmap creation in the next step.
-
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| (populated by roadmapper) | | |
+| DATA-01 | Phase 1 | Pending |
+| DATA-02 | Phase 1 | Pending |
+| DATA-03 | Phase 1 | Pending |
+| DATA-04 | Phase 1 | Pending |
+| DATA-05 | Phase 1 | Pending |
+| DATA-06 | Phase 1 | Pending |
+| CRUD-01 | Phase 1 | Pending |
+| CRUD-02 | Phase 1 | Pending |
+| CRUD-03 | Phase 4 | Pending |
+| CRUD-04 | Phase 4 | Pending |
+| CRUD-05 | Phase 4 | Pending |
+| CRUD-06 | Phase 4 | Pending |
+| CRUD-07 | Phase 4 | Pending |
+| CRUD-08 | Phase 1 | Pending |
+| TYPE-01 | Phase 4 | Pending |
+| TYPE-02 | Phase 4 | Pending |
+| TYPE-03 | Phase 4 | Pending |
+| TYPE-04 | Phase 4 | Pending |
+| TYPE-05 | Phase 4 | Pending |
+| TYPE-06 | Phase 4 | Pending |
+| VIEW-01 | Phase 2 | Pending |
+| VIEW-02 | Phase 2 | Pending |
+| VIEW-03 | Phase 3 | Pending |
+| VIEW-04 | Phase 3 | Pending |
+| VIEW-05 | Phase 3 | Pending |
+| VIEW-06 | Phase 5 | Pending |
+| VIEW-07 | Phase 5 | Pending |
+| VIEW-08 | Phase 3 | Pending |
+| FILT-01 | Phase 3 | Pending |
+| FILT-02 | Phase 3 | Pending |
+| FILT-03 | Phase 3 | Pending |
+| FILT-04 | Phase 3 | Pending |
+| FILT-05 | Phase 3 | Pending |
+| KBD-01 | Phase 5 | Pending |
+| KBD-02 | Phase 5 | Pending |
+| KBD-03 | Phase 5 | Pending |
+| KBD-04 | Phase 5 | Pending |
+| KBD-05 | Phase 5 | Pending |
+| KBD-06 | Phase 5 | Pending |
+| KBD-07 | Phase 5 | Pending |
+| KBD-08 | Phase 5 | Pending |
+| KBD-09 | Phase 5 | Pending |
+| SAFE-01 | Phase 2 | Pending |
+| SAFE-02 | Phase 2 | Pending |
+| SAFE-03 | Phase 2 | Pending |
+| SAFE-04 | Phase 1 | Pending |
+| SAFE-05 | Phase 1 | Pending |
+| SAFE-06 | Phase 1 | Pending |
+| SAFE-07 | Phase 1 | Pending |
+| SAFE-08 | Phase 1 | Pending |
+| SAFE-09 | Phase 1 | Pending |
+| SAFE-10 | Phase 1 | Pending |
+| OPS-01 | Phase 1 | Pending |
+| OPS-02 | Phase 6 | Pending |
+| OPS-03 | Phase 6 | Pending |
+| OPS-04 | Phase 6 | Pending |
+| OPS-05 | Phase 1 | Pending |
+| HOOK-01 | Phase 2 | Pending |
+| HOOK-02 | Phase 1 | Pending |
+| HOOK-03 | Phase 1 | Pending |
+| HOOK-04 | Phase 1 | Pending |
+| HOOK-05 | Phase 2 | Pending |
+| POLISH-01 | Phase 7 | Pending |
+| POLISH-02 | Phase 7 | Pending |
+| POLISH-03 | Phase 7 | Pending |
+| POLISH-04 | Phase 7 | Pending |
+| REMOTE-01 | Phase 8 | Pending |
+| REMOTE-02 | Phase 8 | Pending |
+| REMOTE-03 | Phase 8 | Pending |
+| REMOTE-04 | Phase 8 | Pending |
+| WALL-01 | Phase 9 | Pending |
+| WALL-02 | Phase 9 | Pending |
+| WALL-03 | Phase 9 | Pending |
+| WALL-04 | Phase 9 | Pending |
+| WALL-05 | Phase 9 | Pending |
+| WALL-06 | Phase 9 | Pending |
+| WALL-07 | Phase 9 | Pending |
+| EMAIL-01 | Phase 10 | Pending |
+| EMAIL-02 | Phase 10 | Pending |
+| EMAIL-03 | Phase 10 | Pending |
+| NL-01 | Phase 11 | Pending |
+| NL-02 | Phase 11 | Pending |
+| NL-03 | Phase 11 | Pending |
+| NL-04 | Phase 11 | Pending |
 
 **Coverage:**
-- v1 requirements: 60 total
-- Mapped to phases: 0 (pending roadmap)
-- Unmapped: 60 ⚠️ (pending roadmap)
+- v1 requirements: 62 total (DATA×6, CRUD×8, TYPE×6, VIEW×8, FILT×5, KBD×9, SAFE×10, OPS×5, HOOK×5)
+- v2 requirements: 22 total (POLISH×4, REMOTE×4, WALL×7, EMAIL×3, NL×4)
+- Total mapped: 84/84 ✓
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-05-20*
-*Last updated: 2026-05-20 after initial definition*
+*Last updated: 2026-05-21 — traceability populated after roadmap creation*
