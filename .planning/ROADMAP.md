@@ -46,7 +46,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   - [x] 01-01-PLAN.md — Walking Skeleton: scaffold + minimal end-to-end POST/GET + skeleton form/table (OPS-01, OPS-05, SAFE-07, DATA-01..03, DATA-06)
   - [x] 01-02-PLAN.md — Safety baselines: PRAGMA verify, VACUUM INTO backup + 30-day retention, CORS allowlist, user-context middleware, structured error shape, SAFE-03 grep guard (SAFE-04..06, SAFE-08, SAFE-10, DATA-06, CRUD-02 server half)
   - [x] 01-03-PLAN.md — Schema + Seed + Hooks: BLOCKING drizzle-kit push, seed 9 deadline types, onMutation() hook in queries.ts, worker stubs (DATA-04, DATA-05, HOOK-02, HOOK-03, HOOK-04)
-  - [ ] 01-04-PLAN.md — UI per UI-SPEC: shadcn init + 9 components, DeadlineForm, DeadlinesTable, persistent ErrorBanner, manual smoke gate (CRUD-01, CRUD-02, CRUD-08, SAFE-06, SAFE-09)
+  - [x] 01-04-PLAN.md — UI per UI-SPEC: shadcn init + 9 components, DeadlineForm, DeadlinesTable, persistent ErrorBanner, manual smoke gate (CRUD-01, CRUD-02, CRUD-08, SAFE-06, SAFE-09) [NOTE: smoke gate deferred — 3/4 tasks complete, 55 tests green]
 **UI hint**: yes
 
 ### Phase 2: Calendar View
@@ -183,7 +183,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Scaffold & Save | 3/4 | In Progress|  |
+| 1. Scaffold & Save | 4/4 | Complete (smoke gate deferred) | 2026-05-21 |
 | 2. Calendar View | 0/TBD | Not started | - |
 | 3. List View & Filters | 0/TBD | Not started | - |
 | 4. CRUD Completions & Type Management | 0/TBD | Not started | - |

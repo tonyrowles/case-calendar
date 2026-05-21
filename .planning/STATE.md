@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-scaffold-save/01-01-PLAN.md
-last_updated: "2026-05-21T17:33:08.332Z"
+stopped_at: Completed 01-scaffold-save/01-04-PLAN.md (smoke gate deferred)
+last_updated: "2026-05-21T18:00:00.000Z"
 last_activity: 2026-05-21
 progress:
   total_phases: 11
   completed_phases: 0
   total_plans: 4
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-05-21)
 ## Current Position
 
 Phase: 01 (Scaffold & Save) — EXECUTING
-Plan: 4 of 4
-Status: Ready to execute
+Plan: 4 of 4 (complete-with-deferral — smoke gate pending)
+Status: Phase 1 implementation complete; smoke gate deferred
 Last activity: 2026-05-21
 
-Progress: [████████░░] 75%
+Progress: [██████████] 100% (Phase 1 — smoke gate deferred)
 
 ## Performance Metrics
 
@@ -55,6 +55,7 @@ Progress: [████████░░] 75%
 | Phase 01-scaffold-save P01 | 70m | 3 tasks | 25 files |
 | Phase 01-scaffold-save P02 | 65m | 3 tasks | 18 files |
 | Phase 01-scaffold-save P03 | 45 | 3 tasks | 9 files |
+| Phase 01-scaffold-save P04 | 75m | 4 tasks (3 impl + 1 deferred) | 19 files |
 
 ## Accumulated Context
 
@@ -70,6 +71,10 @@ Recent decisions affecting current work:
 - [Phase ?]: @vitejs/plugin-react pinned to 4.7.0 (not 6.x) — v6 requires Vite 8; v4.7.0 fully supports Vite 7
 - [Phase ?]: tsconfig.server.json rootDir removed — TS6 incompatible with multi-root include
 - [Phase ?]: passWithNoTests:true required in vitest 4.x for exit-0 when no test files found
+- [Phase 1 P04]: shadcn alias @/client/components (Option A) — all primitives land under src/client/components/ui/
+- [Phase 1 P04]: Pessimistic save UX — form does NOT reset on success; row appears only after server 201
+- [Phase 1 P04]: Type color dots read from typesQuery.data at runtime — no color hex hardcoded in React source (TYPE-06 prerequisite)
+- [Phase 1 P04]: ErrorBanner has no auto-dismiss — persistent until X or next successful save (CRUD-02/SAFE-06)
 
 ### Pending Todos
 
@@ -84,10 +89,10 @@ None yet.
 
 | Category | Item | Status | Deferred At |
 |----------|------|--------|-------------|
-| *(none)* | | | |
+| smoke-gate | Phase 1 manual smoke checklist (01-04 Task 4): 10-step human verification covering OPS-01, SAFE-04, SAFE-05, SAFE-06, SAFE-07, SAFE-09 — run before entering real client data | pending | 2026-05-21 |
 
 ## Session Continuity
 
-Last session: 2026-05-21T17:33:08.324Z
-Stopped at: Completed 01-scaffold-save/01-01-PLAN.md
+Last session: 2026-05-21T18:00:00.000Z
+Stopped at: Completed 01-scaffold-save/01-04-PLAN.md (smoke gate deferred by user)
 Resume file: None
