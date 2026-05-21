@@ -12,8 +12,8 @@ Requirements for initial release (Phase 1: Local MVP). Each maps to a roadmap ph
 - [x] **DATA-01**: A deadline has exactly these fields — date (date-only, no time-of-day), case label (free-text string), type (reference to a row in the types table), description (free-text), `completed_at` timestamp nullable, created/updated timestamps
 - [x] **DATA-02**: Dates are stored as ISO 8601 TEXT strings (`"YYYY-MM-DD"`) in SQLite — never as integer timestamps or `Date` objects
 - [x] **DATA-03**: Cases are represented as labels (denormalized strings on the deadline row). No `cases` table in v1; case autocomplete is sourced from `SELECT DISTINCT case_label FROM deadlines`
-- [ ] **DATA-04**: Deadline types are stored in a `deadline_types` table with `name` and `color` columns — editable at runtime, not hard-coded
-- [ ] **DATA-05**: On first run, the types table is seeded with: Filing, Hearing, Deposition, Statute of Limitations, Response/Opposition, Status Conference, Discovery Cutoff, Trial, Other (palette: blue/red/orange/purple/green/teal/yellow-orange/crimson/gray)
+- [x] **DATA-04**: Deadline types are stored in a `deadline_types` table with `name` and `color` columns — editable at runtime, not hard-coded
+- [x] **DATA-05**: On first run, the types table is seeded with: Filing, Hearing, Deposition, Statute of Limitations, Response/Opposition, Status Conference, Discovery Cutoff, Trial, Other (palette: blue/red/orange/purple/green/teal/yellow-orange/crimson/gray)
 - [x] **DATA-06**: All times in the application — "today," service `TZ` env var, log timestamps — operate in `America/Los_Angeles`
 
 ### Deadline CRUD (CRUD)
@@ -95,9 +95,9 @@ These are non-negotiable acceptance criteria. Each maps to a malpractice-class f
 These deliverables sit in v1 but exist to make later phases cheap. They have no user-visible behavior in v1.
 
 - [ ] **HOOK-01**: A React route exists at `/wallpaper` that renders the next 14 days of deadlines (plus overdue) in a 7680×2160 CSS layout using the same color palette as the main app; the route is reachable in the browser but not linked from the main UI
-- [ ] **HOOK-02**: A `src/server/workers/` directory exists with empty `wallpaper.ts` and `email.ts` files (named exports only, no logic); the directory structure is in place so Phase 2/3 fills it without restructuring
-- [ ] **HOOK-03**: A `scripts/wallpaper-set.ps1` placeholder file exists at the project root (empty or a `# TODO` comment) so Phase 2 has a known location for the Windows wallpaper-apply script
-- [ ] **HOOK-04**: All mutation paths (create/update/delete deadline) emit through a single mutation function in `queries.ts` that has a stub `onMutation()` hook point — Phase 2 wallpaper worker subscribes here without modifying CRUD code
+- [x] **HOOK-02**: A `src/server/workers/` directory exists with empty `wallpaper.ts` and `email.ts` files (named exports only, no logic); the directory structure is in place so Phase 2/3 fills it without restructuring
+- [x] **HOOK-03**: A `scripts/wallpaper-set.ps1` placeholder file exists at the project root (empty or a `# TODO` comment) so Phase 2 has a known location for the Windows wallpaper-apply script
+- [x] **HOOK-04**: All mutation paths (create/update/delete deadline) emit through a single mutation function in `queries.ts` that has a stub `onMutation()` hook point — Phase 2 wallpaper worker subscribes here without modifying CRUD code
 - [ ] **HOOK-05**: Type color values flow from the database via a single `useTypeColors()` hook (or equivalent server constant export) — the `/wallpaper` route reads the same source
 
 ## v2 Requirements
@@ -167,8 +167,8 @@ Explicitly excluded. Documented to prevent scope creep.
 | DATA-01 | Phase 1 | Complete |
 | DATA-02 | Phase 1 | Complete |
 | DATA-03 | Phase 1 | Complete |
-| DATA-04 | Phase 1 | Pending |
-| DATA-05 | Phase 1 | Pending |
+| DATA-04 | Phase 1 | Complete |
+| DATA-05 | Phase 1 | Complete |
 | DATA-06 | Phase 1 | Complete |
 | CRUD-01 | Phase 1 | Pending |
 | CRUD-02 | Phase 1 | Complete |
@@ -222,9 +222,9 @@ Explicitly excluded. Documented to prevent scope creep.
 | OPS-04 | Phase 6 | Pending |
 | OPS-05 | Phase 1 | Complete |
 | HOOK-01 | Phase 2 | Pending |
-| HOOK-02 | Phase 1 | Pending |
-| HOOK-03 | Phase 1 | Pending |
-| HOOK-04 | Phase 1 | Pending |
+| HOOK-02 | Phase 1 | Complete |
+| HOOK-03 | Phase 1 | Complete |
+| HOOK-04 | Phase 1 | Complete |
 | HOOK-05 | Phase 2 | Pending |
 | POLISH-01 | Phase 7 | Pending |
 | POLISH-02 | Phase 7 | Pending |
