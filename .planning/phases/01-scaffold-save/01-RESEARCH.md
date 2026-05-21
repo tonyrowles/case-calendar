@@ -1172,22 +1172,13 @@ export const db = drizzle(sqlite, { schema })
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Node.js version: 22 LTS vs 24 LTS**
-   - What we know: CLAUDE.md specifies Node 22 LTS (April 2027 support). This machine runs Node 24. better-sqlite3 12.x confirmed working on both. Vite 7 and 8 both require Node 20.19+ or 22.12+.
-   - What's unclear: Whether the user's Windows machine has Node 22 or Node 24 installed.
-   - Recommendation: Target Node 22 LTS per CLAUDE.md. Note in README: "requires Node 22.12+ LTS." If user has Node 24, everything still works.
+- **RESOLVED:** Node.js version — pin to Node 22 LTS in the `engines` field of `package.json` (LTS until April 2027; user's Windows machine should match per CLAUDE.md; the Node 24 result in this research document is incidental to the WSL2 host). better-sqlite3 12.x has Node 22 LTS prebuilt Windows x64 binaries. If user has Node 24, all packages still work (Node 24 satisfies the >=22.12 requirement).
 
-2. **Vite 7 vs Vite 8**
-   - What we know: Both work with the stack. Vite 8 is newer (Rolldown) but very fresh.
-   - What's unclear: Whether `@tailwindcss/vite` 4.3.0 is compatible with Vite 8.
-   - Recommendation: Start with Vite 7.3.x for stability; upgrading to 8 later is low-risk.
+- **RESOLVED:** Vite version — pin to Vite 7.3.x for Phase 1 (battle-tested with the rest of the stack pinned in CLAUDE.md; `@tailwindcss/vite` 4.3.0 is confirmed compatible with Vite 7). Vite 8 (Rolldown) is newer but fresher than needed for this stack; defer any upgrade to a future phase if a specific need arises.
 
-3. **shadcn `npx shadcn init` prompts**
-   - What we know: The CLI prompts for TypeScript, style, baseColor, CSS variables.
-   - What's unclear: Whether `npx shadcn@latest init` in 2026-05 produces different output than documented.
-   - Recommendation: Document the expected answers in the plan: TypeScript=yes, style=default, baseColor=slate, includeCSSVariables=yes.
+- **RESOLVED:** shadcn init prompts — the plan documents the expected answers to be entered when `npx shadcn@latest init` is run: TypeScript=yes, style=default, baseColor=slate, includeCSSVariables=yes. Plan 01-01 Task 1 records these answers explicitly so the executor does not need to guess.
 
 ---
 
