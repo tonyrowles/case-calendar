@@ -19,7 +19,7 @@ Requirements for initial release (Phase 1: Local MVP). Each maps to a roadmap ph
 ### Deadline CRUD (CRUD)
 
 - [ ] **CRUD-01**: User can create a deadline via a form with fields: date, case label (autocomplete from prior labels), type (dropdown), description
-- [ ] **CRUD-02**: Form save is pessimistic — UI does not show "saved" until the server confirms write; failed saves show a persistent in-context error banner that survives until the user dismisses or retries (no auto-dismiss toast as sole confirmation)
+- [x] **CRUD-02**: Form save is pessimistic — UI does not show "saved" until the server confirms write; failed saves show a persistent in-context error banner that survives until the user dismisses or retries (no auto-dismiss toast as sole confirmation)
 - [ ] **CRUD-03**: User can edit any field of an existing deadline; edit happens in place (no audit history)
 - [ ] **CRUD-04**: User can delete a deadline with one confirmation
 - [ ] **CRUD-05**: User can mark a deadline complete; completed deadlines hide from the default view immediately
@@ -74,13 +74,13 @@ These are non-negotiable acceptance criteria. Each maps to a malpractice-class f
 - [ ] **SAFE-01**: Date round-trip test: a deadline created with date `2026-06-15` displays as `2026-06-15` everywhere in the app when run with `TZ=America/Los_Angeles` and `TZ=America/Chicago` and `TZ=America/New_York` — never as `2026-06-14`
 - [ ] **SAFE-02**: DST boundary test: deadlines on the day before, day of, and day after both DST transitions (last Sunday in March, first Sunday in November) display on the correct date with no off-by-one
 - [ ] **SAFE-03**: No date-only string is ever passed to `new Date(str)` in the codebase; date parsing uses a `parseLocalDate(y, m, d)` utility that constructs at local noon
-- [ ] **SAFE-04**: SQLite is configured with `journal_mode=WAL`, `synchronous=NORMAL`, `foreign_keys=ON`, `busy_timeout=5000`; startup log line confirms the active PRAGMA values
-- [ ] **SAFE-05**: On every server startup, a backup is produced via `VACUUM INTO 'data/backups/deadlines-{YYYY-MM-DD}.db'`; the last 30 days of backups are retained; the backup path is logged prominently
-- [ ] **SAFE-06**: A simulated server 500 on save produces a persistent in-context error banner; the banner remains until the user dismisses or retries; no toast auto-dismiss is the sole save indicator
+- [x] **SAFE-04**: SQLite is configured with `journal_mode=WAL`, `synchronous=NORMAL`, `foreign_keys=ON`, `busy_timeout=5000`; startup log line confirms the active PRAGMA values
+- [x] **SAFE-05**: On every server startup, a backup is produced via `VACUUM INTO 'data/backups/deadlines-{YYYY-MM-DD}.db'`; the last 30 days of backups are retained; the backup path is logged prominently
+- [x] **SAFE-06**: A simulated server 500 on save produces a persistent in-context error banner; the banner remains until the user dismisses or retries; no toast auto-dismiss is the sole save indicator
 - [x] **SAFE-07**: Hono server binds to `127.0.0.1:3747` only — never `0.0.0.0`; verified via `netstat`
-- [ ] **SAFE-08**: CORS origin is set explicitly (not `*`); only the Vite dev server origin and the local served origin are allowed
+- [x] **SAFE-08**: CORS origin is set explicitly (not `*`); only the Vite dev server origin and the local served origin are allowed
 - [ ] **SAFE-09**: No external network requests during 5 minutes of normal use (verified via DevTools Network tab) — no analytics, no error-reporting SaaS, no font CDN, no fetched dependency at runtime
-- [ ] **SAFE-10**: Every Hono route handler receives a `req.user` placeholder context (set to a constant `'local'` value in v1) so Phase 2 can inject real identity without modifying route signatures
+- [x] **SAFE-10**: Every Hono route handler receives a `req.user` placeholder context (set to a constant `'local'` value in v1) so Phase 2 can inject real identity without modifying route signatures
 
 ### Ops / Deployment (OPS)
 
@@ -171,7 +171,7 @@ Explicitly excluded. Documented to prevent scope creep.
 | DATA-05 | Phase 1 | Pending |
 | DATA-06 | Phase 1 | Complete |
 | CRUD-01 | Phase 1 | Pending |
-| CRUD-02 | Phase 1 | Pending |
+| CRUD-02 | Phase 1 | Complete |
 | CRUD-03 | Phase 4 | Pending |
 | CRUD-04 | Phase 4 | Pending |
 | CRUD-05 | Phase 4 | Pending |
@@ -209,13 +209,13 @@ Explicitly excluded. Documented to prevent scope creep.
 | SAFE-01 | Phase 2 | Pending |
 | SAFE-02 | Phase 2 | Pending |
 | SAFE-03 | Phase 2 | Pending |
-| SAFE-04 | Phase 1 | Pending |
-| SAFE-05 | Phase 1 | Pending |
-| SAFE-06 | Phase 1 | Pending |
+| SAFE-04 | Phase 1 | Complete |
+| SAFE-05 | Phase 1 | Complete |
+| SAFE-06 | Phase 1 | Complete |
 | SAFE-07 | Phase 1 | Complete |
-| SAFE-08 | Phase 1 | Pending |
+| SAFE-08 | Phase 1 | Complete |
 | SAFE-09 | Phase 1 | Pending |
-| SAFE-10 | Phase 1 | Pending |
+| SAFE-10 | Phase 1 | Complete |
 | OPS-01 | Phase 1 | Complete |
 | OPS-02 | Phase 6 | Pending |
 | OPS-03 | Phase 6 | Pending |
