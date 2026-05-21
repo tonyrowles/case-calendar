@@ -9,12 +9,12 @@ Requirements for initial release (Phase 1: Local MVP). Each maps to a roadmap ph
 
 ### Data Model (DATA)
 
-- [ ] **DATA-01**: A deadline has exactly these fields — date (date-only, no time-of-day), case label (free-text string), type (reference to a row in the types table), description (free-text), `completed_at` timestamp nullable, created/updated timestamps
-- [ ] **DATA-02**: Dates are stored as ISO 8601 TEXT strings (`"YYYY-MM-DD"`) in SQLite — never as integer timestamps or `Date` objects
-- [ ] **DATA-03**: Cases are represented as labels (denormalized strings on the deadline row). No `cases` table in v1; case autocomplete is sourced from `SELECT DISTINCT case_label FROM deadlines`
+- [x] **DATA-01**: A deadline has exactly these fields — date (date-only, no time-of-day), case label (free-text string), type (reference to a row in the types table), description (free-text), `completed_at` timestamp nullable, created/updated timestamps
+- [x] **DATA-02**: Dates are stored as ISO 8601 TEXT strings (`"YYYY-MM-DD"`) in SQLite — never as integer timestamps or `Date` objects
+- [x] **DATA-03**: Cases are represented as labels (denormalized strings on the deadline row). No `cases` table in v1; case autocomplete is sourced from `SELECT DISTINCT case_label FROM deadlines`
 - [ ] **DATA-04**: Deadline types are stored in a `deadline_types` table with `name` and `color` columns — editable at runtime, not hard-coded
 - [ ] **DATA-05**: On first run, the types table is seeded with: Filing, Hearing, Deposition, Statute of Limitations, Response/Opposition, Status Conference, Discovery Cutoff, Trial, Other (palette: blue/red/orange/purple/green/teal/yellow-orange/crimson/gray)
-- [ ] **DATA-06**: All times in the application — "today," service `TZ` env var, log timestamps — operate in `America/Los_Angeles`
+- [x] **DATA-06**: All times in the application — "today," service `TZ` env var, log timestamps — operate in `America/Los_Angeles`
 
 ### Deadline CRUD (CRUD)
 
@@ -77,18 +77,18 @@ These are non-negotiable acceptance criteria. Each maps to a malpractice-class f
 - [ ] **SAFE-04**: SQLite is configured with `journal_mode=WAL`, `synchronous=NORMAL`, `foreign_keys=ON`, `busy_timeout=5000`; startup log line confirms the active PRAGMA values
 - [ ] **SAFE-05**: On every server startup, a backup is produced via `VACUUM INTO 'data/backups/deadlines-{YYYY-MM-DD}.db'`; the last 30 days of backups are retained; the backup path is logged prominently
 - [ ] **SAFE-06**: A simulated server 500 on save produces a persistent in-context error banner; the banner remains until the user dismisses or retries; no toast auto-dismiss is the sole save indicator
-- [ ] **SAFE-07**: Hono server binds to `127.0.0.1:3747` only — never `0.0.0.0`; verified via `netstat`
+- [x] **SAFE-07**: Hono server binds to `127.0.0.1:3747` only — never `0.0.0.0`; verified via `netstat`
 - [ ] **SAFE-08**: CORS origin is set explicitly (not `*`); only the Vite dev server origin and the local served origin are allowed
 - [ ] **SAFE-09**: No external network requests during 5 minutes of normal use (verified via DevTools Network tab) — no analytics, no error-reporting SaaS, no font CDN, no fetched dependency at runtime
 - [ ] **SAFE-10**: Every Hono route handler receives a `req.user` placeholder context (set to a constant `'local'` value in v1) so Phase 2 can inject real identity without modifying route signatures
 
 ### Ops / Deployment (OPS)
 
-- [ ] **OPS-01**: `npm run dev` runs Hono server on `127.0.0.1:3747` and Vite SPA on `127.0.0.1:5173` with API proxy
+- [x] **OPS-01**: `npm run dev` runs Hono server on `127.0.0.1:3747` and Vite SPA on `127.0.0.1:5173` with API proxy
 - [ ] **OPS-02**: `npm run build` produces a `dist/` SPA bundle; `npm run start` runs Hono in production mode serving `dist/` via `serveStatic`
 - [ ] **OPS-03**: A README section documents NSSM installation as the supported always-on deployment, including the `TZ=America/Los_Angeles` environment variable, `AppStdout`/`AppStderr` log paths, and a post-install verification checklist
 - [ ] **OPS-04**: The app survives a Windows reboot: after `nssm install` + reboot, the server is listening on `127.0.0.1:3747` without manual intervention
-- [ ] **OPS-05**: SQLite file lives at `data/deadlines.db`; `data/` is gitignored
+- [x] **OPS-05**: SQLite file lives at `data/deadlines.db`; `data/` is gitignored
 
 ### Phase 2+ Hooks (HOOK)
 
@@ -164,12 +164,12 @@ Explicitly excluded. Documented to prevent scope creep.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DATA-01 | Phase 1 | Pending |
-| DATA-02 | Phase 1 | Pending |
-| DATA-03 | Phase 1 | Pending |
+| DATA-01 | Phase 1 | Complete |
+| DATA-02 | Phase 1 | Complete |
+| DATA-03 | Phase 1 | Complete |
 | DATA-04 | Phase 1 | Pending |
 | DATA-05 | Phase 1 | Pending |
-| DATA-06 | Phase 1 | Pending |
+| DATA-06 | Phase 1 | Complete |
 | CRUD-01 | Phase 1 | Pending |
 | CRUD-02 | Phase 1 | Pending |
 | CRUD-03 | Phase 4 | Pending |
@@ -212,15 +212,15 @@ Explicitly excluded. Documented to prevent scope creep.
 | SAFE-04 | Phase 1 | Pending |
 | SAFE-05 | Phase 1 | Pending |
 | SAFE-06 | Phase 1 | Pending |
-| SAFE-07 | Phase 1 | Pending |
+| SAFE-07 | Phase 1 | Complete |
 | SAFE-08 | Phase 1 | Pending |
 | SAFE-09 | Phase 1 | Pending |
 | SAFE-10 | Phase 1 | Pending |
-| OPS-01 | Phase 1 | Pending |
+| OPS-01 | Phase 1 | Complete |
 | OPS-02 | Phase 6 | Pending |
 | OPS-03 | Phase 6 | Pending |
 | OPS-04 | Phase 6 | Pending |
-| OPS-05 | Phase 1 | Pending |
+| OPS-05 | Phase 1 | Complete |
 | HOOK-01 | Phase 2 | Pending |
 | HOOK-02 | Phase 1 | Pending |
 | HOOK-03 | Phase 1 | Pending |

@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 1 UI-SPEC approved
-last_updated: "2026-05-21T17:00:34.692Z"
-last_activity: 2026-05-21 -- Phase 01 execution started
+stopped_at: Completed 01-scaffold-save/01-01-PLAN.md
+last_updated: "2026-05-21T17:13:12.302Z"
+last_activity: 2026-05-21
 progress:
   total_phases: 11
   completed_phases: 0
   total_plans: 4
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-05-21)
 ## Current Position
 
 Phase: 01 (Scaffold & Save) — EXECUTING
-Plan: 1 of 4
-Status: Executing Phase 01
-Last activity: 2026-05-21 -- Phase 01 execution started
+Plan: 2 of 4
+Status: Ready to execute
+Last activity: 2026-05-21
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [███░░░░░░░] 25%
 
 ## Performance Metrics
 
@@ -52,6 +52,7 @@ Progress: [░░░░░░░░░░] 0%
 - Trend: —
 
 *Updated after each plan completion*
+| Phase 01-scaffold-save P01 | 70m | 3 tasks | 25 files |
 
 ## Accumulated Context
 
@@ -64,6 +65,9 @@ Recent decisions affecting current work:
 - Port locked: 127.0.0.1:3747 (SAFE-07 non-negotiable; never 0.0.0.0)
 - Dates stored as ISO 8601 TEXT strings in SQLite; never as timestamps (malpractice-class bug if violated — SAFE-01/02/03)
 - Cases are denormalized labels on the deadline row; no cases table in v1
+- [Phase ?]: @vitejs/plugin-react pinned to 4.7.0 (not 6.x) — v6 requires Vite 8; v4.7.0 fully supports Vite 7
+- [Phase ?]: tsconfig.server.json rootDir removed — TS6 incompatible with multi-root include
+- [Phase ?]: passWithNoTests:true required in vitest 4.x for exit-0 when no test files found
 
 ### Pending Todos
 
@@ -82,6 +86,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-21T16:03:03.499Z
-Stopped at: Phase 1 UI-SPEC approved
-Resume file: .planning/phases/01-scaffold-save/01-UI-SPEC.md
+Last session: 2026-05-21T17:13:12.293Z
+Stopped at: Completed 01-scaffold-save/01-01-PLAN.md
+Resume file: None
