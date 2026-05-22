@@ -94,7 +94,9 @@ A segmented two-button control labeled "List" and "Calendar". Not a shadcn `Tabs
 
 ## Typography
 
-Inherited verbatim from Phase 1. Four sizes, two weights.
+### App Typography Scale
+
+Inherited verbatim from Phase 1. Four sizes, two weights. Applied to all app surfaces (CalendarView, EventPill, EventPopover, view toggle, Today label).
 
 | Role | Size | Weight | Line Height | Tailwind |
 |------|------|--------|-------------|---------|
@@ -103,23 +105,34 @@ Inherited verbatim from Phase 1. Four sizes, two weights.
 | Display | 28px | 600 (semibold) | 1.2 | `text-2xl font-semibold` |
 | Small / Badge | 12px | 600 (semibold) | 1.4 | `text-xs font-semibold` |
 
-Phase 2 additions:
+Phase 2 app-scope usage:
 
-| Role | Size | Weight | Line Height | Context |
-|------|------|--------|-------------|---------|
-| Event pill — case label | 12px | 400 | 1.3 | `text-xs` — truncated; single line |
-| Event pill — type abbreviation | 11px | 600 | 1.2 | `text-[11px] font-semibold` — e.g., "FIL", "HRG" |
-| Event popover — case label | 14px | 600 | 1.5 | `text-sm font-semibold` |
-| Event popover — date | 14px | 400 | 1.5 | `text-sm` |
-| Event popover — type badge | 12px | 600 | 1.4 | Inherits Badge component defaults |
-| Event popover — description | 14px | 400 | 1.5 | `text-sm text-muted-foreground` |
-| Wallpaper — column date header | 36px | 600 | 1.2 | Inline style: `fontSize: '36px', fontWeight: '600'` |
-| Wallpaper — column day-of-week | 28px | 400 | 1.3 | Inline style: `fontSize: '28px'` |
-| Wallpaper — deadline case label | 28px | 400 | 1.4 | Inline style: `fontSize: '28px'` |
-| Wallpaper — deadline type label | 24px | 600 | 1.2 | Inline style: `fontSize: '24px', fontWeight: '600'` |
-| Wallpaper — last-updated timestamp | 20px | 400 | 1.4 | `text-xl text-muted-foreground` |
+| Element | Size | Weight | Tailwind |
+|---------|------|--------|---------|
+| Event pill — case label | 12px | 400 | `text-xs` — truncated; single line |
+| Event pill — type abbreviation | 12px | 600 | `text-xs font-semibold` — e.g., "FIL", "HRG" |
+| Event popover — case label | 14px | 600 | `text-sm font-semibold` |
+| Event popover — date | 14px | 400 | `text-sm` |
+| Event popover — type badge | 12px | 600 | Inherits Badge component defaults |
+| Event popover — description | 14px | 400 | `text-sm text-muted-foreground` |
+| Today cell corner label | 12px | 600 | `text-xs font-semibold text-amber-700` |
+| View toggle buttons | 14px | 400 / 600 (inactive/active) | `text-sm` |
+| FullCalendar toolbar title | 20px | 600 | Override via `.fc-toolbar-title` CSS |
 
-Wallpaper uses inline styles (not Tailwind) for sizes above 28px because Tailwind's arbitrary value syntax is fine for one-off values but the explicit sizes need to be obvious to Phase 9's screenshotter. Both approaches are acceptable — prefer `className="text-4xl font-semibold"` where a standard Tailwind class maps exactly.
+No sizes outside the 4-size app scale (12, 14, 20, 28px) are used on any app surface.
+
+### Wallpaper Typography Scale
+
+The `/wallpaper` route renders at 7680×2160 for screenshot capture (Phase 9). The lawyer views this from approximately 3–4 feet away. This is a separate viewing context — screenshot-only, no human interaction — and warrants its own 4-size scale distinct from the app scale.
+
+| Role | Size | Weight | Line Height | Implementation |
+|------|------|--------|-------------|----------------|
+| Last-updated timestamp | 20px | 400 | 1.4 | `text-xl text-muted-foreground` |
+| Deadline pill — case label | 24px | 400 | 1.4 | `text-2xl text-foreground` |
+| Column day-of-week + pill type name | 28px | 400 / 600 | 1.3 | Inline style: `fontSize: '28px'` |
+| Column date header | 36px | 600 | 1.2 | `text-4xl font-semibold` |
+
+Wallpaper scale uses inline styles for 28px (no standard Tailwind class) and Tailwind classes for 20px (`text-xl`), 24px (`text-2xl`), and 36px (`text-4xl`). No size outside {20, 24, 28, 36}px appears on the wallpaper route.
 
 ---
 
@@ -170,6 +183,8 @@ Unchanged from Phase 1. These hex values come from the DB via `useTypeColors()` 
 ---
 
 ## New Surface: Calendar View (`CalendarView.tsx`)
+
+Primary visual anchor: today's cell (amber tint + 'Today' label) — the eye lands here first on any calendar view.
 
 ### FullCalendar Configuration Contract
 
@@ -230,14 +245,14 @@ The per-event renderer passed to FullCalendar's `eventContent` prop.
 
 ```tsx
 // Container: pill wrapping the entire event cell
-className="flex items-center gap-1 w-full overflow-hidden rounded-sm px-1 py-0.5"
+className="flex items-center gap-1 w-full overflow-hidden rounded-sm px-1 py-1"
 style={{ borderLeft: `4px solid ${borderColor}` }}
 
 // Case label: truncated, takes all remaining space
 className="flex-1 text-xs truncate text-foreground"
 
 // Type abbreviation: never truncated, right-aligned
-className="text-[11px] font-semibold text-muted-foreground shrink-0 ml-auto pl-1"
+className="text-xs font-semibold text-muted-foreground shrink-0 ml-auto pl-1"
 ```
 
 ### State Logic
@@ -324,7 +339,7 @@ function dayCellContent({ date, isToday, dayNumberText }) {
     <div className="fc-daygrid-day-number-wrapper relative">
       <span>{dayNumberText}</span>
       {isToday && (
-        <span className="absolute top-0 right-0 text-[10px] font-semibold text-amber-700 leading-none">
+        <span className="absolute top-0 right-0 text-xs font-semibold text-amber-700 leading-none">
           Today
         </span>
       )}
@@ -335,7 +350,7 @@ function dayCellContent({ date, isToday, dayNumberText }) {
 
 | Property | Value |
 |----------|-------|
-| "Today" label font size | 10px (`text-[10px]`) |
+| "Today" label font size | 12px (`text-xs`) |
 | "Today" label weight | 600 (semibold) |
 | "Today" label color | `text-amber-700` (`#B45309`) |
 | "Today" label position | Absolute top-right of the date number wrapper |
@@ -375,12 +390,12 @@ The wallpaper route renders a full-page HTML layout designed to be screenshotted
 | Property | Value |
 |----------|-------|
 | Title text | `Case Calendar Deadlines` |
-| Title size | `text-4xl font-semibold` (36px) |
+| Title size | `text-4xl font-semibold` (36px) — wallpaper scale |
 | Title color | `text-foreground` |
 | Timestamp text | `Last updated: {date}` formatted as `MMMM d, yyyy 'at' h:mm a` via date-fns in `America/Los_Angeles` TZ |
-| Timestamp size | `text-xl text-muted-foreground` (20px) |
+| Timestamp size | `text-xl text-muted-foreground` (20px) — wallpaper scale |
 | Timestamp position | `ml-auto` (right-aligned in a flex header row) |
-| Header flex | `flex items-end justify-between pb-4 border-b border-border mb-6` |
+| Header flex | `flex items-end justify-between pb-4 border-b border-border mb-4` |
 
 ### Columns Grid
 
@@ -393,10 +408,10 @@ The wallpaper route renders a full-page HTML layout designed to be screenshotted
 
 | Property | Value |
 |----------|-------|
-| Month+Day | `text-4xl font-semibold` — e.g., `MAY 22` (uppercase via `toUpperCase()` in date-fns format) |
-| Day of week | `text-2xl text-muted-foreground` — e.g., `Thursday` |
-| Overdue column header | `OVERDUE` in `text-4xl font-semibold text-red-700`; no day-of-week sub-label |
-| Header padding | `pb-3 border-b border-border mb-3` |
+| Month+Day | `text-4xl font-semibold` (36px) — e.g., `MAY 22` (uppercase via `toUpperCase()` in date-fns format) |
+| Day of week | Inline style `fontSize: '28px'` with `text-muted-foreground` — e.g., `Thursday` |
+| Overdue column header | `OVERDUE` in `text-4xl font-semibold text-red-700` (36px); no day-of-week sub-label |
+| Header padding | `pb-4 border-b border-border mb-4` |
 | Overdue column bg | `bg-red-100 rounded-lg p-4 -m-4 mb-2` (soft red tint on entire overdue column) |
 
 ### Wallpaper Event Pill
@@ -405,17 +420,17 @@ Larger version of the calendar EventPill, sized for ~3–4 foot viewing distance
 
 ```
 ┌────────────────────────────────────────┐
-│ ▌ Smith v. Jones                       │  ← case label, 28px
-│   Statute of Limitations               │  ← type name (full, not abbrev), 24px semibold
+│ ▌ Smith v. Jones                       │  ← case label, 24px (text-2xl)
+│   Statute of Limitations               │  ← type name (full, not abbrev), 28px
 └────────────────────────────────────────┘
 ```
 
 | Property | Value |
 |----------|-------|
-| Container | `flex flex-col gap-1 w-full rounded-sm px-3 py-2 mb-2` |
+| Container | `flex flex-col gap-1 w-full rounded-sm px-4 py-2 mb-2` |
 | Left border | `border-l-4` with `style={{ borderColor: getColor(typeId) }}` |
-| Case label | `text-2xl text-foreground` (24px — use `text-2xl` which maps to 24px in Tailwind v4) |
-| Type name | `text-xl font-semibold` (20px) with `style={{ color: getColor(typeId) }}` |
+| Case label | `text-2xl text-foreground` (24px — `text-2xl` maps to 1.5rem = 24px in Tailwind v4) |
+| Type name | Inline style `fontSize: '28px', fontWeight: '600'` with `style={{ color: getColor(typeId) }}` |
 | Overdue border | `style={{ borderColor: '#B91C1C' }}` |
 | Overdue text | Case label in `text-red-700`; type name also in `text-red-700` |
 
@@ -579,7 +594,7 @@ No third-party shadcn registries declared for Phase 2.
 | View toggle (List | Calendar) below page title, localStorage | 02-CONTEXT.md — locked |
 | Week starts Sunday | REQUIREMENTS.md VIEW-02 |
 | No hardcoded hex in components | REQUIREMENTS.md TYPE-06 |
-| Wallpaper font sizing (~28-32px body, 36px column headers) | 02-CONTEXT.md specifics |
+| Wallpaper font sizing (~28-36px headers, 24px body) | 02-CONTEXT.md specifics |
 
 ---
 
