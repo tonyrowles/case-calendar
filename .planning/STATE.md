@@ -4,14 +4,14 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: Completed 01-scaffold-save/01-04-PLAN.md (smoke gate deferred by user)
-last_updated: "2026-05-23T18:20:50.306Z"
-last_activity: 2026-05-23 -- Phase 04 execution started
+last_updated: "2026-05-23T20:00:06.430Z"
+last_activity: 2026-05-23 -- Phase 05 execution started
 progress:
   total_phases: 11
-  completed_phases: 3
-  total_plans: 16
-  completed_plans: 12
-  percent: 27
+  completed_phases: 4
+  total_plans: 20
+  completed_plans: 16
+  percent: 36
 ---
 
 # Project State
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-21)
 
 **Core value:** Never lose a deadline — every upcoming case deadline visible at a glance, editable in seconds, reachable without hunting through tabs.
-**Current focus:** Phase 04 — CRUD Completions & Type Management
+**Current focus:** Phase 05 — Ultrawide Layout & Keyboard
 
 ## Current Position
 
-Phase: 04 (CRUD Completions & Type Management) — EXECUTING
+Phase: 05 (Ultrawide Layout & Keyboard) — EXECUTING
 Plan: 1 of 4
-Status: Executing Phase 04
-Last activity: 2026-05-23 -- Phase 04 execution started
+Status: Executing Phase 05
+Last activity: 2026-05-23 -- Phase 05 execution started
 
 Progress: [██████████] 100%
 
