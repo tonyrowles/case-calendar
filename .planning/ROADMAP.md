@@ -17,7 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [ ] **Phase 1: Scaffold & Save** - Hono + Vite + Drizzle scaffold; safety baselines (binding, CORS, WAL, backup, pessimistic save UX, req.user); data model; minimal create + list; first moment where a deadline can be entered and re-read
 - [x] **Phase 2: Calendar View** - FullCalendar dayGrid with color-coded events; click-to-prefill; date safety tests (SAFE-01/02/03); /wallpaper route stub and type-color hook (completed 2026-05-23)
 - [x] **Phase 3: List View & Filters** - Date-bucket list (Overdue/Today/This Week/Next Week/Later); filter bar with case/type/date presets; URL-persisted filter state; page-title deadline count (completed 2026-05-23)
-- [ ] **Phase 4: CRUD Completions & Type Management** - Edit, delete, mark-complete, show-completed toggle, unmark; settings panel for editable type list with color picker; DB-driven type colors everywhere
+- [x] **Phase 4: CRUD Completions & Type Management** - Edit, delete, mark-complete, show-completed toggle, unmark; settings panel for editable type list with color picker; DB-driven type colors everywhere (completed 2026-05-23)
 - [ ] **Phase 5: Ultrawide Layout & Keyboard** - Three-pane resizable layout (calendar + list + detail/form); responsive collapse; full keyboard shortcut set; cmdk shell stub
 - [ ] **Phase 6: Safety Hardening & Windows Service** - Full SAFE checklist end-to-end verification; production build path; NSSM Windows service setup + documentation; README
 - [ ] **Phase 7: Polish & Quick Wins** - iCal feed, `g` go-to-date shortcut, same-day density badge, quick-duplicate
@@ -97,10 +97,10 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. Attempting to delete a type that has existing deadlines shows a clear blocking message instead of deleting it; the "Other" type cannot be deleted at all.
   5. All type colors everywhere in the app (calendar events, list badges, /wallpaper route) come from the database — no color is hard-coded in source.
 **Plans**: 4 plans
-  - [ ] 04-01-PLAN.md — Wave 0 foundations: shadcn add switch + 12 colocated Nyquist test stubs + tests/type-color-source.test.ts grep skeleton (TYPE-06)
-  - [ ] 04-02-PLAN.md — Wave 1 server: 5 new endpoints (PATCH/DELETE deadlines, POST/PATCH/DELETE deadline-types), 7 query functions, partial Zod schemas, TYPE-06 grep live (CRUD-03/04/05/07, TYPE-01..06)
-  - [ ] 04-03-PLAN.md — Wave 2 client mutations + CRUD UI on existing screens: useDeadlineMutations, dual-mode DeadlineForm, DeadlineRow Checkbox + hover Delete + 2-step confirm + completed styling, FilterBar Show-completed Switch, useFilters/applyFilters showCompleted, calendar.css + EventPill ✓, wallpaper.tsx overdue-excludes-completed (CRUD-03/04/05/06/07, TYPE-06)
-  - [ ] 04-04-PLAN.md — Wave 3 settings page + integration: useDeadlineTypeMutations, ColorSwatchPicker (8-swatch allow-hex palette) + AddTypeRow + TypeListItem, /settings route + main.tsx Route + App.tsx Settings link, App.crud.test.tsx end-to-end (TYPE-01..06, CRUD-03..07)
+  - [x] 04-01-PLAN.md — Wave 0 foundations: shadcn add switch + 12 colocated Nyquist test stubs + tests/type-color-source.test.ts grep skeleton (TYPE-06)
+  - [x] 04-02-PLAN.md — Wave 1 server: 5 new endpoints (PATCH/DELETE deadlines, POST/PATCH/DELETE deadline-types), 7 query functions, partial Zod schemas, TYPE-06 grep live (CRUD-03/04/05/07, TYPE-01..06)
+  - [x] 04-03-PLAN.md — Wave 2 client mutations + CRUD UI on existing screens: useDeadlineMutations, dual-mode DeadlineForm, DeadlineRow Checkbox + hover Delete + 2-step confirm + completed styling, FilterBar Show-completed Switch, useFilters/applyFilters showCompleted, calendar.css + EventPill ✓, wallpaper.tsx overdue-excludes-completed (CRUD-03/04/05/06/07, TYPE-06)
+  - [x] 04-04-PLAN.md — Wave 3 settings page + integration: useDeadlineTypeMutations, ColorSwatchPicker (8-swatch allow-hex palette) + AddTypeRow + TypeListItem, /settings route + main.tsx Route + App.tsx Settings link, App.crud.test.tsx end-to-end (TYPE-01..06, CRUD-03..07)
 **UI hint**: yes
 
 ### Phase 5: Ultrawide Layout & Keyboard
@@ -198,7 +198,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 1. Scaffold & Save | 4/4 | Complete (smoke gate deferred) | 2026-05-21 |
 | 2. Calendar View | 4/4 | Complete   | 2026-05-23 |
 | 3. List View & Filters | 4/4 | Complete   | 2026-05-23 |
-| 4. CRUD Completions & Type Management | 0/4 | Not started | - |
+| 4. CRUD Completions & Type Management | 4/4 | Complete   | 2026-05-23 |
 | 5. Ultrawide Layout & Keyboard | 0/TBD | Not started | - |
 | 6. Safety Hardening & Windows Service | 0/TBD | Not started | - |
 | 7. Polish & Quick Wins | 0/TBD | Not started | - |
