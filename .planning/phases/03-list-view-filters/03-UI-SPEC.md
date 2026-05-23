@@ -92,6 +92,8 @@ Phase 3 inserts the `FilterBar` above the view toggle. The filter bar is sticky 
 
 ListView replaces the flat `<DeadlinesTable>` when `view === 'list'`. The form card (`<DeadlineForm>`) remains above it, unchanged.
 
+**Primary visual anchor (ListView surface):** the top-most non-empty `BucketSection` header. When `Overdue` has rows, it anchors the surface (red tint + `border-l-red-700` left edge — the strongest color cue on the page). When `Overdue` is empty, the anchor falls through to `Today` (amber), then `This Week`, etc. The Save button remains the page-level focal anchor inside the form card above; on the ListView surface specifically, the eye lands on the first colored bucket. Default rows (no color tint) are deliberately recessive so colored buckets win the visual hierarchy.
+
 ```
 ┌────────────────────────────────────────────┐
 │  DeadlineForm (section, rounded-lg border) │
@@ -312,7 +314,7 @@ shadcn `Command` (cmdk) inside a `Popover`. Single-value case filter.
 | PopoverContent width | `w-[220px]` |
 | PopoverContent padding | `p-2` (8px — sm token) |
 | List layout | `flex flex-col gap-1` |
-| Row layout | `flex items-center gap-2 px-2 py-1.5 rounded-sm hover:bg-muted/50 cursor-pointer` |
+| Row layout | `flex items-center gap-2 px-2 py-2 rounded-sm hover:bg-muted/50 cursor-pointer` (px-2 = 8px sm token, py-2 = 8px sm token) |
 | Type color dot | 12px filled circle: `w-3 h-3 rounded-full shrink-0` with `style={{ backgroundColor: getColor(typeId) }}` + `aria-hidden="true"` |
 | Type name | `text-sm text-foreground flex-1` |
 | Checkbox | shadcn `Checkbox` component; `checked` = typeId in selected set |
