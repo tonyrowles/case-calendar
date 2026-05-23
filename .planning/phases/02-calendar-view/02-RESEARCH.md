@@ -807,7 +807,7 @@ The lazy initializer reads localStorage only on first mount. [ASSUMED — standa
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **`dayCellContent` return type with React JSX**
    - What we know: FullCalendar's `dayCellContent` prop type is `CustomContentGenerator<DayCellContentArg>` which accepts React nodes in React integration
