@@ -114,7 +114,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. The lawyer can press `n` to open the new-deadline form, fill it in with the keyboard, and press `Esc` to cancel — without touching the mouse; `j`/`k` move through the list; `t` jumps the calendar to today.
   4. Pressing `?` opens a keyboard-shortcut help overlay listing all available shortcuts.
   5. Keyboard shortcuts do not fire while the lawyer is typing in a text field or description box.
-**Plans**: TBD
+**Plans**: 4 plans
+  - [ ] 05-01-PLAN.md — Wave 0 foundations: install react-resizable-panels + shadcn resizable + 6 Nyquist W0 test stubs (VIEW-06, VIEW-07, KBD-01..KBD-09)
+  - [ ] 05-02-PLAN.md — Wave 1 hooks: useBreakpoint (matchMedia tier switch) + useKeyboardShortcuts (single window keydown + no-typing guard) (VIEW-07, KBD-01..KBD-09)
+  - [ ] 05-03-PLAN.md — Wave 2 components: PaneLayout (3-tier responsive shell) + ShortcutsDialog (?) + CommandPaletteShell (Cmd+K shell) (VIEW-06, VIEW-07, KBD-07, KBD-09)
+  - [ ] 05-04-PLAN.md — Wave 3 App.tsx integration: PaneLayout mount, selectedDeadlineIndex + filter-aware clamp, calendarRef forwardRef + jumpToToday, keyboard handlers wired to mutations (VIEW-06, VIEW-07, KBD-01..KBD-09)
 **UI hint**: yes
 
 ### Phase 6: Safety Hardening & Windows Service
@@ -199,7 +203,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 2. Calendar View | 4/4 | Complete   | 2026-05-23 |
 | 3. List View & Filters | 4/4 | Complete   | 2026-05-23 |
 | 4. CRUD Completions & Type Management | 4/4 | Complete   | 2026-05-23 |
-| 5. Ultrawide Layout & Keyboard | 0/TBD | Not started | - |
+| 5. Ultrawide Layout & Keyboard | 0/4 | Not started | - |
 | 6. Safety Hardening & Windows Service | 0/TBD | Not started | - |
 | 7. Polish & Quick Wins | 0/TBD | Not started | - |
 | 8. Remote Access | 0/TBD | Not started | - |
