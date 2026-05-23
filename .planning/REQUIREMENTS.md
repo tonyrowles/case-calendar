@@ -40,12 +40,12 @@ Requirements for initial release (Phase 1: Local MVP). Each maps to a roadmap ph
 
 - [x] **VIEW-01**: Calendar view shows a month grid with events placed on their dates, color-coded by type, with a clear visual distinction for today and overdue
 - [ ] **VIEW-02**: Calendar week starts on **Sunday**
-- [ ] **VIEW-03**: List view groups deadlines into buckets — Overdue, Today, This Week, Next Week, Later — in that order; chronological within each bucket
-- [ ] **VIEW-04**: Today and overdue deadlines are visually distinguished by color shift (not only by badge): overdue red, today amber
-- [ ] **VIEW-05**: Calendar and list views always reflect the same filtered dataset (single source of truth)
+- [x] **VIEW-03**: List view groups deadlines into buckets — Overdue, Today, This Week, Next Week, Later — in that order; chronological within each bucket
+- [x] **VIEW-04**: Today and overdue deadlines are visually distinguished by color shift (not only by badge): overdue red, today amber
+- [x] **VIEW-05**: Calendar and list views always reflect the same filtered dataset (single source of truth)
 - [ ] **VIEW-06**: Layout is multi-pane on wide screens — calendar pane, list pane, detail/form pane visible simultaneously — using resizable panels
 - [ ] **VIEW-07**: Layout is responsive: collapses to single-pane on laptop/phone widths gracefully (no broken state at any width between 360px and 7680px)
-- [ ] **VIEW-08**: Page `<title>` reflects a deadline count (e.g., "Case Calendar (3 due today)") so the count is visible across browser tabs
+- [x] **VIEW-08**: Page `<title>` reflects a deadline count (e.g., "Case Calendar (3 due today)") so the count is visible across browser tabs
 
 ### Filtering (FILT)
 
@@ -186,12 +186,12 @@ Explicitly excluded. Documented to prevent scope creep.
 | TYPE-06 | Phase 4 | Pending |
 | VIEW-01 | Phase 2 | Complete |
 | VIEW-02 | Phase 2 | Pending |
-| VIEW-03 | Phase 3 | Pending |
-| VIEW-04 | Phase 3 | Pending |
-| VIEW-05 | Phase 3 | Pending |
+| VIEW-03 | Phase 3 | Complete |
+| VIEW-04 | Phase 3 | Complete |
+| VIEW-05 | Phase 3 | Complete |
 | VIEW-06 | Phase 5 | Pending |
 | VIEW-07 | Phase 5 | Pending |
-| VIEW-08 | Phase 3 | Pending |
+| VIEW-08 | Phase 3 | Complete |
 | FILT-01 | Phase 3 | Pending |
 | FILT-02 | Phase 3 | Pending |
 | FILT-03 | Phase 3 | Pending |

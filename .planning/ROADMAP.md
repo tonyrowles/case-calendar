@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [ ] **Phase 1: Scaffold & Save** - Hono + Vite + Drizzle scaffold; safety baselines (binding, CORS, WAL, backup, pessimistic save UX, req.user); data model; minimal create + list; first moment where a deadline can be entered and re-read
 - [x] **Phase 2: Calendar View** - FullCalendar dayGrid with color-coded events; click-to-prefill; date safety tests (SAFE-01/02/03); /wallpaper route stub and type-color hook (completed 2026-05-23)
-- [ ] **Phase 3: List View & Filters** - Date-bucket list (Overdue/Today/This Week/Next Week/Later); filter bar with case/type/date presets; URL-persisted filter state; page-title deadline count
+- [x] **Phase 3: List View & Filters** - Date-bucket list (Overdue/Today/This Week/Next Week/Later); filter bar with case/type/date presets; URL-persisted filter state; page-title deadline count (completed 2026-05-23)
 - [ ] **Phase 4: CRUD Completions & Type Management** - Edit, delete, mark-complete, show-completed toggle, unmark; settings panel for editable type list with color picker; DB-driven type colors everywhere
 - [ ] **Phase 5: Ultrawide Layout & Keyboard** - Three-pane resizable layout (calendar + list + detail/form); responsive collapse; full keyboard shortcut set; cmdk shell stub
 - [ ] **Phase 6: Safety Hardening & Windows Service** - Full SAFE checklist end-to-end verification; production build path; NSSM Windows service setup + documentation; README
@@ -79,10 +79,10 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. The URL reflects the current filter state; copying the URL and opening it in a new tab restores the exact same filtered view.
   5. The browser tab title reads "Case Calendar (N due today)" where N is the count of today's deadlines, visible across all open Chrome tabs.
 **Plans**: 4 plans
-  - [ ] 03-01-PLAN.md — Wave 0 foundations: shadcn primitives (Command/Checkbox/Separator) + 12 colocated Nyquist test stubs covering VIEW-03/04/05/08 + FILT-01..05
-  - [ ] 03-02-PLAN.md — Wave 1 server + shared utils: classifyDeadline/groupByBucket/weekBoundaries (buckets.ts), applyFilters pipeline (filters.ts), GET /api/case-labels endpoint + getCaseLabels client helper
-  - [ ] 03-03-PLAN.md — Wave 2 filter primitives: useFilters + useDocumentTitle hooks, CaseCombobox/TypeFilter/DateRangeSelect/FilterBar components (FILT-01..05, VIEW-08)
-  - [ ] 03-04-PLAN.md — Wave 3 integration + list rendering: ListView/BucketSection/DeadlineRow, App.tsx FilterBar mount, CalendarView + wallpaper.tsx refactor to consume classifyDeadline (VIEW-03/04/05)
+  - [x] 03-01-PLAN.md — Wave 0 foundations: shadcn primitives (Command/Checkbox/Separator) + 12 colocated Nyquist test stubs covering VIEW-03/04/05/08 + FILT-01..05
+  - [x] 03-02-PLAN.md — Wave 1 server + shared utils: classifyDeadline/groupByBucket/weekBoundaries (buckets.ts), applyFilters pipeline (filters.ts), GET /api/case-labels endpoint + getCaseLabels client helper
+  - [x] 03-03-PLAN.md — Wave 2 filter primitives: useFilters + useDocumentTitle hooks, CaseCombobox/TypeFilter/DateRangeSelect/FilterBar components (FILT-01..05, VIEW-08)
+  - [x] 03-04-PLAN.md — Wave 3 integration + list rendering: ListView/BucketSection/DeadlineRow, App.tsx FilterBar mount, CalendarView + wallpaper.tsx refactor to consume classifyDeadline (VIEW-03/04/05)
 **UI hint**: yes
 
 ### Phase 4: CRUD Completions & Type Management
@@ -193,7 +193,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 |-------|----------------|--------|-----------|
 | 1. Scaffold & Save | 4/4 | Complete (smoke gate deferred) | 2026-05-21 |
 | 2. Calendar View | 4/4 | Complete   | 2026-05-23 |
-| 3. List View & Filters | 0/TBD | Not started | - |
+| 3. List View & Filters | 4/4 | Complete   | 2026-05-23 |
 | 4. CRUD Completions & Type Management | 0/TBD | Not started | - |
 | 5. Ultrawide Layout & Keyboard | 0/TBD | Not started | - |
 | 6. Safety Hardening & Windows Service | 0/TBD | Not started | - |
