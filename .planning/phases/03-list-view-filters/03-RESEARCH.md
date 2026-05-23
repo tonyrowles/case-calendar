@@ -208,9 +208,9 @@ export function groupByBucket(
     if (d.completedAt !== null) continue  // Phase 3 hides completed; Phase 4 will revisit
     groups[classifyDeadline(d, todayStr)].push(d)
   }
-  // chronological asc within bucket
+  // chronological asc within bucket, with createdAt as deterministic tie-break (CONTEXT.md lock)
   for (const k of Object.keys(groups) as Bucket[]) {
-    groups[k].sort((a, b) => a.date.localeCompare(b.date))
+    groups[k].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt))
   }
   return groups
 }
