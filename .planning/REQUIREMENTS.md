@@ -73,7 +73,7 @@ These are non-negotiable acceptance criteria. Each maps to a malpractice-class f
 
 - [ ] **SAFE-01**: Date round-trip test: a deadline created with date `2026-06-15` displays as `2026-06-15` everywhere in the app when run with `TZ=America/Los_Angeles` and `TZ=America/Chicago` and `TZ=America/New_York` — never as `2026-06-14`
 - [ ] **SAFE-02**: DST boundary test: deadlines on the day before, day of, and day after both DST transitions (last Sunday in March, first Sunday in November) display on the correct date with no off-by-one
-- [ ] **SAFE-03**: No date-only string is ever passed to `new Date(str)` in the codebase; date parsing uses a `parseLocalDate(y, m, d)` utility that constructs at local noon
+- [x] **SAFE-03**: No date-only string is ever passed to `new Date(str)` in the codebase; date parsing uses a `parseLocalDate(y, m, d)` utility that constructs at local noon
 - [x] **SAFE-04**: SQLite is configured with `journal_mode=WAL`, `synchronous=NORMAL`, `foreign_keys=ON`, `busy_timeout=5000`; startup log line confirms the active PRAGMA values
 - [x] **SAFE-05**: On every server startup, a backup is produced via `VACUUM INTO 'data/backups/deadlines-{YYYY-MM-DD}.db'`; the last 30 days of backups are retained; the backup path is logged prominently
 - [x] **SAFE-06**: A simulated server 500 on save produces a persistent in-context error banner; the banner remains until the user dismisses or retries; no toast auto-dismiss is the sole save indicator
@@ -208,7 +208,7 @@ Explicitly excluded. Documented to prevent scope creep.
 | KBD-09 | Phase 5 | Pending |
 | SAFE-01 | Phase 2 | Pending |
 | SAFE-02 | Phase 2 | Pending |
-| SAFE-03 | Phase 2 | Pending |
+| SAFE-03 | Phase 2 | Complete |
 | SAFE-04 | Phase 1 | Complete |
 | SAFE-05 | Phase 1 | Complete |
 | SAFE-06 | Phase 1 | Complete |
