@@ -62,7 +62,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   5. The `/wallpaper` route is reachable in the browser and renders a 7680×2160 layout of upcoming deadlines using the same type colors as the calendar.
 **Plans**: 4 plans
   - [x] 02-01-PLAN.md — Wave 0 foundations: narrow SAFE-03 grep guard to string-arg forms only; create five test stubs (CalendarView, EventPill, useTypeColors, wallpaper) so Wave 1+ has a Nyquist-compliant proof target (SAFE-03)
-  - [ ] 02-02-PLAN.md — Shared primitives: useTypeColors hook (HOOK-05) + EventPill component (VIEW-01 per-event styling) — the cross-cutting building blocks both Calendar and Wallpaper consume (HOOK-05, VIEW-01)
+  - [x] 02-02-PLAN.md — Shared primitives: useTypeColors hook (HOOK-05) + EventPill component (VIEW-01 per-event styling) — the cross-cutting building blocks both Calendar and Wallpaper consume (HOOK-05, VIEW-01)
   - [ ] 02-03-PLAN.md — CalendarView + EventPopover + calendar.css: FullCalendar v6 month grid with Sunday week start, today amber tinting, overdue red, read-only event popover, DST/TZ proof tests (VIEW-01, VIEW-02, SAFE-01, SAFE-02)
   - [ ] 02-04-PLAN.md — Integration: react-router-dom v7 router in main.tsx, App.tsx view toggle with localStorage persistence, DeadlineForm selectedDate prop for dateClick pre-fill, standalone WallpaperView at 7680×2160 (VIEW-01 integration, HOOK-01)
 **UI hint**: yes
@@ -188,7 +188,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Scaffold & Save | 4/4 | Complete (smoke gate deferred) | 2026-05-21 |
-| 2. Calendar View | 1/4 | In Progress|  |
+| 2. Calendar View | 2/4 | In Progress|  |
 | 3. List View & Filters | 0/TBD | Not started | - |
 | 4. CRUD Completions & Type Management | 0/TBD | Not started | - |
 | 5. Ultrawide Layout & Keyboard | 0/TBD | Not started | - |

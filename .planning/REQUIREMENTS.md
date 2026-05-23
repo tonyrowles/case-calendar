@@ -38,7 +38,7 @@ Requirements for initial release (Phase 1: Local MVP). Each maps to a roadmap ph
 
 ### Views (VIEW)
 
-- [ ] **VIEW-01**: Calendar view shows a month grid with events placed on their dates, color-coded by type, with a clear visual distinction for today and overdue
+- [x] **VIEW-01**: Calendar view shows a month grid with events placed on their dates, color-coded by type, with a clear visual distinction for today and overdue
 - [ ] **VIEW-02**: Calendar week starts on **Sunday**
 - [ ] **VIEW-03**: List view groups deadlines into buckets — Overdue, Today, This Week, Next Week, Later — in that order; chronological within each bucket
 - [ ] **VIEW-04**: Today and overdue deadlines are visually distinguished by color shift (not only by badge): overdue red, today amber
@@ -98,7 +98,7 @@ These deliverables sit in v1 but exist to make later phases cheap. They have no 
 - [x] **HOOK-02**: A `src/server/workers/` directory exists with empty `wallpaper.ts` and `email.ts` files (named exports only, no logic); the directory structure is in place so Phase 2/3 fills it without restructuring
 - [x] **HOOK-03**: A `scripts/wallpaper-set.ps1` placeholder file exists at the project root (empty or a `# TODO` comment) so Phase 2 has a known location for the Windows wallpaper-apply script
 - [x] **HOOK-04**: All mutation paths (create/update/delete deadline) emit through a single mutation function in `queries.ts` that has a stub `onMutation()` hook point — Phase 2 wallpaper worker subscribes here without modifying CRUD code
-- [ ] **HOOK-05**: Type color values flow from the database via a single `useTypeColors()` hook (or equivalent server constant export) — the `/wallpaper` route reads the same source
+- [x] **HOOK-05**: Type color values flow from the database via a single `useTypeColors()` hook (or equivalent server constant export) — the `/wallpaper` route reads the same source
 
 ## v2 Requirements
 
@@ -184,7 +184,7 @@ Explicitly excluded. Documented to prevent scope creep.
 | TYPE-04 | Phase 4 | Pending |
 | TYPE-05 | Phase 4 | Pending |
 | TYPE-06 | Phase 4 | Pending |
-| VIEW-01 | Phase 2 | Pending |
+| VIEW-01 | Phase 2 | Complete |
 | VIEW-02 | Phase 2 | Pending |
 | VIEW-03 | Phase 3 | Pending |
 | VIEW-04 | Phase 3 | Pending |
@@ -225,7 +225,7 @@ Explicitly excluded. Documented to prevent scope creep.
 | HOOK-02 | Phase 1 | Complete |
 | HOOK-03 | Phase 1 | Complete |
 | HOOK-04 | Phase 1 | Complete |
-| HOOK-05 | Phase 2 | Pending |
+| HOOK-05 | Phase 2 | Complete |
 | POLISH-01 | Phase 7 | Pending |
 | POLISH-02 | Phase 7 | Pending |
 | POLISH-03 | Phase 7 | Pending |
