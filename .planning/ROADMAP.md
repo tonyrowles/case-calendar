@@ -78,7 +78,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. The filter bar lets the lawyer pick a case label, one or more types, and a date-range preset; both the calendar and list update to show the same matching deadlines.
   4. The URL reflects the current filter state; copying the URL and opening it in a new tab restores the exact same filtered view.
   5. The browser tab title reads "Case Calendar (N due today)" where N is the count of today's deadlines, visible across all open Chrome tabs.
-**Plans**: TBD
+**Plans**: 4 plans
+  - [ ] 03-01-PLAN.md — Wave 0 foundations: shadcn primitives (Command/Checkbox/Separator) + 12 colocated Nyquist test stubs covering VIEW-03/04/05/08 + FILT-01..05
+  - [ ] 03-02-PLAN.md — Wave 1 server + shared utils: classifyDeadline/groupByBucket/weekBoundaries (buckets.ts), applyFilters pipeline (filters.ts), GET /api/case-labels endpoint + getCaseLabels client helper
+  - [ ] 03-03-PLAN.md — Wave 2 filter primitives: useFilters + useDocumentTitle hooks, CaseCombobox/TypeFilter/DateRangeSelect/FilterBar components (FILT-01..05, VIEW-08)
+  - [ ] 03-04-PLAN.md — Wave 3 integration + list rendering: ListView/BucketSection/DeadlineRow, App.tsx FilterBar mount, CalendarView + wallpaper.tsx refactor to consume classifyDeadline (VIEW-03/04/05)
 **UI hint**: yes
 
 ### Phase 4: CRUD Completions & Type Management
