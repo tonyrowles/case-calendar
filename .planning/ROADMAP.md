@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 ### v1: Local MVP
 
 - [ ] **Phase 1: Scaffold & Save** - Hono + Vite + Drizzle scaffold; safety baselines (binding, CORS, WAL, backup, pessimistic save UX, req.user); data model; minimal create + list; first moment where a deadline can be entered and re-read
-- [ ] **Phase 2: Calendar View** - FullCalendar dayGrid with color-coded events; click-to-prefill; date safety tests (SAFE-01/02/03); /wallpaper route stub and type-color hook
+- [x] **Phase 2: Calendar View** - FullCalendar dayGrid with color-coded events; click-to-prefill; date safety tests (SAFE-01/02/03); /wallpaper route stub and type-color hook (completed 2026-05-23)
 - [ ] **Phase 3: List View & Filters** - Date-bucket list (Overdue/Today/This Week/Next Week/Later); filter bar with case/type/date presets; URL-persisted filter state; page-title deadline count
 - [ ] **Phase 4: CRUD Completions & Type Management** - Edit, delete, mark-complete, show-completed toggle, unmark; settings panel for editable type list with color picker; DB-driven type colors everywhere
 - [ ] **Phase 5: Ultrawide Layout & Keyboard** - Three-pane resizable layout (calendar + list + detail/form); responsive collapse; full keyboard shortcut set; cmdk shell stub
@@ -63,8 +63,8 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 4 plans
   - [x] 02-01-PLAN.md — Wave 0 foundations: narrow SAFE-03 grep guard to string-arg forms only; create five test stubs (CalendarView, EventPill, useTypeColors, wallpaper) so Wave 1+ has a Nyquist-compliant proof target (SAFE-03)
   - [x] 02-02-PLAN.md — Shared primitives: useTypeColors hook (HOOK-05) + EventPill component (VIEW-01 per-event styling) — the cross-cutting building blocks both Calendar and Wallpaper consume (HOOK-05, VIEW-01)
-  - [ ] 02-03-PLAN.md — CalendarView + EventPopover + calendar.css: FullCalendar v6 month grid with Sunday week start, today amber tinting, overdue red, read-only event popover, DST/TZ proof tests (VIEW-01, VIEW-02, SAFE-01, SAFE-02)
-  - [ ] 02-04-PLAN.md — Integration: react-router-dom v7 router in main.tsx, App.tsx view toggle with localStorage persistence, DeadlineForm selectedDate prop for dateClick pre-fill, standalone WallpaperView at 7680×2160 (VIEW-01 integration, HOOK-01)
+  - [x] 02-03-PLAN.md — CalendarView + EventPopover + calendar.css: FullCalendar v6 month grid with Sunday week start, today amber tinting, overdue red, read-only event popover, DST/TZ proof tests (VIEW-01, VIEW-02, SAFE-01, SAFE-02)
+  - [x] 02-04-PLAN.md — Integration: react-router-dom v7 router in main.tsx, App.tsx view toggle with localStorage persistence, DeadlineForm selectedDate prop for dateClick pre-fill, standalone WallpaperView at 7680×2160 (VIEW-01 integration, HOOK-01)
 **UI hint**: yes
 
 ### Phase 3: List View & Filters
@@ -188,7 +188,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Scaffold & Save | 4/4 | Complete (smoke gate deferred) | 2026-05-21 |
-| 2. Calendar View | 2/4 | In Progress|  |
+| 2. Calendar View | 4/4 | Complete   | 2026-05-23 |
 | 3. List View & Filters | 0/TBD | Not started | - |
 | 4. CRUD Completions & Type Management | 0/TBD | Not started | - |
 | 5. Ultrawide Layout & Keyboard | 0/TBD | Not started | - |
