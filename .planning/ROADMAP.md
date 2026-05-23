@@ -96,7 +96,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. In the settings panel, the lawyer can add a new deadline type with a custom name and color; new deadlines can be assigned this type and appear in that color on the calendar and list.
   4. Attempting to delete a type that has existing deadlines shows a clear blocking message instead of deleting it; the "Other" type cannot be deleted at all.
   5. All type colors everywhere in the app (calendar events, list badges, /wallpaper route) come from the database — no color is hard-coded in source.
-**Plans**: TBD
+**Plans**: 4 plans
+  - [ ] 04-01-PLAN.md — Wave 0 foundations: shadcn add switch + 12 colocated Nyquist test stubs + tests/type-color-source.test.ts grep skeleton (TYPE-06)
+  - [ ] 04-02-PLAN.md — Wave 1 server: 5 new endpoints (PATCH/DELETE deadlines, POST/PATCH/DELETE deadline-types), 7 query functions, partial Zod schemas, TYPE-06 grep live (CRUD-03/04/05/07, TYPE-01..06)
+  - [ ] 04-03-PLAN.md — Wave 2 client mutations + CRUD UI on existing screens: useDeadlineMutations, dual-mode DeadlineForm, DeadlineRow Checkbox + hover Delete + 2-step confirm + completed styling, FilterBar Show-completed Switch, useFilters/applyFilters showCompleted, calendar.css + EventPill ✓, wallpaper.tsx overdue-excludes-completed (CRUD-03/04/05/06/07, TYPE-06)
+  - [ ] 04-04-PLAN.md — Wave 3 settings page + integration: useDeadlineTypeMutations, ColorSwatchPicker (8-swatch allow-hex palette) + AddTypeRow + TypeListItem, /settings route + main.tsx Route + App.tsx Settings link, App.crud.test.tsx end-to-end (TYPE-01..06, CRUD-03..07)
 **UI hint**: yes
 
 ### Phase 5: Ultrawide Layout & Keyboard
@@ -194,7 +198,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 1. Scaffold & Save | 4/4 | Complete (smoke gate deferred) | 2026-05-21 |
 | 2. Calendar View | 4/4 | Complete   | 2026-05-23 |
 | 3. List View & Filters | 4/4 | Complete   | 2026-05-23 |
-| 4. CRUD Completions & Type Management | 0/TBD | Not started | - |
+| 4. CRUD Completions & Type Management | 0/4 | Not started | - |
 | 5. Ultrawide Layout & Keyboard | 0/TBD | Not started | - |
 | 6. Safety Hardening & Windows Service | 0/TBD | Not started | - |
 | 7. Polish & Quick Wins | 0/TBD | Not started | - |
