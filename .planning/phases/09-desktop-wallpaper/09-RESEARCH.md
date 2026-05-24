@@ -734,7 +734,14 @@ async function pruneOldWallpapers(): Promise<void> {
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
+
+> All three questions were resolved during planning:
+> - Q1 (NSSM Session 0 deployment path) → Plan 04 Task 1 implements `-LogonUser` + `ObjectName .\<username>` per user decision
+> - Q2 (wallpaper.tsx layout replacement) → Plan 02 Task 1 replaces the existing 15-col grid with the locked 3-col layout per CONTEXT.md
+> - Q3 (playwright dep classification) → Already in `dependencies` (production) per package.json inspection
+
+
 
 1. **NSSM ObjectName: does the user want to reconfigure to their user account?**
    - What we know: The current install script uses LocalSystem; wallpaper apply requires user session
