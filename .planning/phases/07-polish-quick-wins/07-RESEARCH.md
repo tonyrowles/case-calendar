@@ -641,7 +641,11 @@ useEffect(() => {
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
+
+> Both questions below were resolved during planning. Plan 03 uses the simplified DensityBadge `aria-label` (count-only) per the MoreLinkContentArg type constraint; Plan 01 uses `toMatchFileSnapshot()` with `tests/fixtures/sample-calendar.ics` for ICS-output fixture sync.
+
+
 
 1. **Does the simplification of `aria-label` on DensityBadge satisfy accessibility?**
    - What we know: `MoreLinkContentArg` has no `date`; the badge can only say "+{N} more"

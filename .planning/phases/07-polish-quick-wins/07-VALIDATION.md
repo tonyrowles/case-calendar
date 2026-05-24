@@ -44,19 +44,19 @@ created: 2026-05-23
 | 7-01-04 | 01 | 1 | POLISH-01 | — | UID stability across edits | unit (snapshot) | `vitest run src/server/routes/deadlines.ics.test.ts` | ❌ W0 | ⬜ pending |
 | 7-01-05 | 01 | 1 | POLISH-01 | — | ETag 304 round-trip | integration | `vitest run src/server/routes/deadlines.ics.test.ts` | ❌ W0 | ⬜ pending |
 | 7-01-06 | 01 | 1 | POLISH-01 | — | Subscribe-iCal item copies URL to clipboard | unit (jsdom) | `vitest run src/client/components/settings/SubscribeIcalItem.test.tsx` | ❌ W0 | ⬜ pending |
-| 7-02-01 | 02 | 2 | POLISH-02 | — | `g` opens JumpToDateDialog | unit (jsdom) | `vitest run src/client/components/JumpToDateDialog.test.tsx` | ❌ W0 | ⬜ pending |
-| 7-02-02 | 02 | 2 | POLISH-02 | — | Date select navigates calendar to month | unit (jsdom) | `vitest run src/client/components/calendar/CalendarView.test.tsx` | ✅ | ⬜ pending |
-| 7-02-03 | 02 | 2 | POLISH-02 | — | Esc closes dialog without navigating | unit (jsdom) | `vitest run src/client/components/JumpToDateDialog.test.tsx` | ❌ W0 | ⬜ pending |
-| 7-02-04 | 02 | 2 | POLISH-02 | — | fc-date-flash class applied after navigation | unit (jsdom) | `vitest run src/client/components/calendar/CalendarView.test.tsx` | ✅ | ⬜ pending |
+| 7-02-01 | 02 | 1 | POLISH-02 | — | `g` opens JumpToDateDialog | unit (jsdom) | `vitest run src/client/components/JumpToDateDialog.test.tsx` | ❌ W0 | ⬜ pending |
+| 7-02-02 | 02 | 1 | POLISH-02 | — | Date select navigates calendar to month | unit (jsdom) | `vitest run src/client/components/calendar/CalendarView.test.tsx` | ✅ | ⬜ pending |
+| 7-02-03 | 02 | 1 | POLISH-02 | — | Esc closes dialog without navigating | unit (jsdom) | `vitest run src/client/components/JumpToDateDialog.test.tsx` | ❌ W0 | ⬜ pending |
+| 7-02-04 | 02 | 1 | POLISH-02 | — | fc-date-flash class applied after navigation | unit (jsdom) | `vitest run src/client/components/calendar/CalendarView.test.tsx` | ✅ | ⬜ pending |
 | 7-03-01 | 03 | 2 | POLISH-03 | — | `dayMaxEvents={true}` configured on FC | unit | `vitest run src/client/components/calendar/CalendarView.density.test.tsx` | ❌ W0 | ⬜ pending |
 | 7-03-02 | 03 | 2 | POLISH-03 | — | DensityBadge renders `+N` for hidden events | unit (jsdom) | `vitest run src/client/components/calendar/CalendarView.density.test.tsx` | ❌ W0 | ⬜ pending |
 | 7-03-03 | 03 | 2 | POLISH-03 | — | moreLink popover renders EventPill items | unit (jsdom) | `vitest run src/client/components/calendar/CalendarView.density.test.tsx` | ❌ W0 | ⬜ pending |
-| 7-04-01 | 04 | 2 | POLISH-04 | — | prefillValues populates all four fields | unit (jsdom) | `vitest run src/client/components/DeadlineForm.prefill.test.tsx` | ❌ W0 | ⬜ pending |
-| 7-04-02 | 04 | 2 | POLISH-04 | — | Submit after prefill fires POST not PATCH | unit (jsdom) | `vitest run src/client/components/DeadlineForm.prefill.test.tsx` | ❌ W0 | ⬜ pending |
-| 7-04-03 | 04 | 2 | POLISH-04 | — | Cancel clears prefillValues state | unit (jsdom) | `vitest run src/client/components/DeadlineForm.prefill.test.tsx` | ❌ W0 | ⬜ pending |
-| 7-04-04 | 04 | 2 | POLISH-04 | — | When `deadline` AND `prefillValues` set, `deadline` wins | unit (jsdom) | `vitest run src/client/components/DeadlineForm.prefill.test.tsx` | ❌ W0 | ⬜ pending |
-| 7-04-05 | 04 | 2 | POLISH-04 | — | EventPopover "Duplicate Deadline" button calls onDuplicate | unit (jsdom) | `vitest run src/client/components/calendar/EventPopover.test.tsx` | ✅ (extend) | ⬜ pending |
-| 7-04-06 | 04 | 2 | POLISH-04 | — | DeadlinesTable row Duplicate action calls onDuplicate | unit (jsdom) | `vitest run src/client/components/DeadlinesTable.test.tsx` | ✅ (extend) | ⬜ pending |
+| 7-04-01 | 04 | 3 | POLISH-04 | — | prefillValues populates all four fields | unit (jsdom) | `vitest run src/client/components/DeadlineForm.prefill.test.tsx` | ❌ W0 | ⬜ pending |
+| 7-04-02 | 04 | 3 | POLISH-04 | — | Submit after prefill fires POST not PATCH | unit (jsdom) | `vitest run src/client/components/DeadlineForm.prefill.test.tsx` | ❌ W0 | ⬜ pending |
+| 7-04-03 | 04 | 3 | POLISH-04 | — | Cancel clears prefillValues state | unit (jsdom) | `vitest run src/client/components/DeadlineForm.prefill.test.tsx` | ❌ W0 | ⬜ pending |
+| 7-04-04 | 04 | 3 | POLISH-04 | — | When `deadline` AND `prefillValues` set, `deadline` wins | unit (jsdom) | `vitest run src/client/components/DeadlineForm.prefill.test.tsx` | ❌ W0 | ⬜ pending |
+| 7-04-05 | 04 | 3 | POLISH-04 | — | EventPopover "Duplicate Deadline" button calls onDuplicate | unit (jsdom) | `vitest run src/client/components/calendar/EventPopover.test.tsx` | ❌ W0 (Plan 04 creates) | ⬜ pending |
+| 7-04-06 | 04 | 3 | POLISH-04 | — | DeadlineRow (inside ListView — App.tsx renders ListView, not DeadlinesTable) row Duplicate action calls onDuplicate | unit (jsdom) | `vitest run src/client/components/list/DeadlineRow.test.tsx` | ✅ (extend) | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -76,7 +76,7 @@ New test files that must be created before or during Wave 1 (so per-task verific
 Existing test files to extend:
 
 - `src/client/components/calendar/EventPopover.test.tsx` — add Duplicate Deadline button case
-- `src/client/components/DeadlinesTable.test.tsx` — add row Duplicate action case
+- `src/client/components/list/DeadlineRow.test.tsx` — add row Duplicate action case (App.tsx uses ListView, not standalone DeadlinesTable)
 - `src/client/components/calendar/CalendarView.test.tsx` — add jumpToDate imperative method + fc-date-flash test
 
 ---
