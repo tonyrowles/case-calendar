@@ -131,7 +131,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. After `nssm install` and a full Windows reboot, the server is listening on `127.0.0.1:3747` — the lawyer can open the app immediately without launching anything manually.
   3. The README documents the NSSM setup procedure step-by-step, including the `TZ=America/Los_Angeles` env var, log file paths, and a post-install verification checklist that any user can follow cold.
   4. The full SAFE acceptance checklist passes: date round-trip correct in LA/Chicago/NY timezones, DST boundaries correct, WAL startup log confirmed, backup file valid, 500-on-save shows persistent error, netstat shows 127.0.0.1, no autofill on case field, no external network calls.
-**Plans**: TBD
+**Plans**: 4 plans
+  - [ ] 06-01-PLAN.md — Wave 0 foundations: five Nyquist test stubs (build-output, serve-static, safe-07-bind-loopback, safe-09-no-external-network, safe-checklist) so Waves 1-3 have RED proof targets
+  - [ ] 06-02-PLAN.md — Wave 1 build + serve: split build scripts (Vite → dist/client, tsc → dist/server), preview/start scripts, Hono serveStatic + SPA notFound + asset cache headers in production mode, SAFE-07 bind test + SAFE-09 grep guard GREEN (OPS-02)
+  - [ ] 06-03-PLAN.md — Wave 2 NODE_ENV switches: cors.ts prod allowlist tightening (`http://127.0.0.1:3747` only), logger.ts JSON transport in prod, extended cors.test.ts + new logger.test.ts (OPS-02 production-mode quality)
+  - [ ] 06-04-PLAN.md — Wave 3 NSSM + docs + catalog + smoke: scripts/nssm-install.ps1 idempotent install with auto-start, docs/DEPLOYMENT.md cold-start runbook, project README.md, safe-checklist.test.ts catalog of all 10 SAFE proofs, docs-exist.test.ts, end-to-end Windows smoke checkpoint (OPS-03, OPS-04)
+**UI hint**: yes
 
 ### Phase 7: Polish & Quick Wins
 **Goal**: The app gains the last high-value conveniences the lawyer will reach for daily: an iCal feed for Outlook/Apple Calendar subscription, a keyboard shortcut to jump to any date, visual density indicators on packed calendar cells, and a quick-duplicate action.
@@ -204,7 +209,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 3. List View & Filters | 4/4 | Complete   | 2026-05-23 |
 | 4. CRUD Completions & Type Management | 4/4 | Complete   | 2026-05-23 |
 | 5. Ultrawide Layout & Keyboard | 4/4 | Complete   | 2026-05-23 |
-| 6. Safety Hardening & Windows Service | 0/TBD | Not started | - |
+| 6. Safety Hardening & Windows Service | 0/4 | Planned (waves 0→1→2→3) | - |
 | 7. Polish & Quick Wins | 0/TBD | Not started | - |
 | 8. Remote Access | 0/TBD | Not started | - |
 | 9. Desktop Wallpaper | 0/TBD | Not started | - |
