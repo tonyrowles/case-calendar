@@ -625,7 +625,11 @@ Phase 8 introduces one new trust boundary: remote devices on the tailnet can rea
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
+
+> Both questions below are noted for operator awareness but do not gate any plan deliverable — both have mitigations baked into the plans.
+
+
 
 1. **Does Tailscale Serve inject identity headers when the device owner visits their own tailnet hostname from the same machine?**
    - What we know: Headers are injected for remote tailnet users. Direct loopback (`127.0.0.1:3747`) bypasses Tailscale entirely.
