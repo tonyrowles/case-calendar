@@ -64,9 +64,19 @@ NOT in this phase:
 - **Type colors** — Use existing `useTypeColors()` hook (HOOK-05); reads from the DB the same way the main app does. No hardcoded colors in /wallpaper.tsx.
 - **Show completed?** — Exclude completed deadlines (matches default view).
 
+### NSSM Session 0 fix (REMOTE from research finding — required for WALL-03)
+
+- **Service account** — `scripts/nssm-install.ps1` must add `nssm set CaseCalendar ObjectName .\<username>` so the service runs in the user's interactive session (Session 1+), where IDesktopWallpaper can reach the desktop. LocalSystem (default) runs in Session 0 and silently no-ops the wallpaper apply.
+- **Password storage** — NSSM uses Windows DPAPI to encrypt the user password at install time. Document this clearly in DEPLOYMENT.md (user is prompted once at install).
+- **Fallback path** — DEPLOYMENT.md documents the alternative for users uncomfortable with stored credentials: leave NSSM as LocalSystem; add a Windows Task Scheduler entry running at user logon that polls `data/wallpaper-*.png` and applies the newest via the same PS1 script. Documented but not the recommended path.
+
+### playwright as production dependency
+
+- `playwright` goes in `dependencies` (not `devDependencies`) — the worker runs in production NSSM service. `npx playwright install chromium` post-install step documented in DEPLOYMENT.md.
+
 ### Claude's Discretion
 
-- Playwright install — recommend `npx playwright install chromium` documented as Phase 9 post-install step (don't auto-install on `npm install`; users may not want the ~120MB download in dev)
+- Playwright install — `npx playwright install chromium` documented as Phase 9 post-install step (don't auto-install on `npm install`; users may not want the ~120MB download in dev)
 - Whether to add a `npm run wallpaper:once` script for manual trigger debugging — recommend yes (operability)
 - Whether the worker emits a startup banner log — recommend yes: `logger.info({ schedule: '*/30 * * * *', debounceMs: 10000, dpr: 1 }, 'wallpaper worker started')`
 - Whether to include CPU/RAM cost warning in DEPLOYMENT.md (Playwright Chromium adds ~50MB to NSSM resident) — recommend yes
