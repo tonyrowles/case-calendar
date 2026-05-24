@@ -20,7 +20,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4: CRUD Completions & Type Management** - Edit, delete, mark-complete, show-completed toggle, unmark; settings panel for editable type list with color picker; DB-driven type colors everywhere (completed 2026-05-23)
 - [x] **Phase 5: Ultrawide Layout & Keyboard** - Three-pane resizable layout (calendar + list + detail/form); responsive collapse; full keyboard shortcut set; cmdk shell stub (completed 2026-05-23)
 - [x] **Phase 6: Safety Hardening & Windows Service** - Full SAFE checklist end-to-end verification; production build path; NSSM Windows service setup + documentation; README (completed 2026-05-24)
-- [ ] **Phase 7: Polish & Quick Wins** - iCal feed, `g` go-to-date shortcut, same-day density badge, quick-duplicate
+- [x] **Phase 7: Polish & Quick Wins** - iCal feed, `g` go-to-date shortcut, same-day density badge, quick-duplicate (completed 2026-05-24)
 
 ### v2: Extensions
 
@@ -149,10 +149,10 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. When multiple deadlines share a date and do not all fit in the calendar cell, a density badge shows the overflow count.
   4. The lawyer can duplicate an existing deadline; the new-deadline form opens pre-filled with the source values, ready to save or adjust.
 **Plans**: 4 plans
-  - [ ] 07-01-PLAN.md — iCal feed (POLISH-01): GET /api/deadlines.ics + SubscribeIcalItem settings panel row
-  - [ ] 07-02-PLAN.md — Jump-to-date (POLISH-02): g shortcut + JumpToDateDialog + CalendarView.jumpToDate + fc-date-flash
-  - [ ] 07-03-PLAN.md — Density badge (POLISH-03): dayMaxEvents=true + moreLinkContent → DensityBadge
-  - [ ] 07-04-PLAN.md — Quick-duplicate (POLISH-04): DeadlineForm prefillValues + EventPopover/DeadlineRow Duplicate buttons
+  - [x] 07-01-PLAN.md — iCal feed (POLISH-01): GET /api/deadlines.ics + SubscribeIcalItem settings panel row
+  - [x] 07-02-PLAN.md — Jump-to-date (POLISH-02): g shortcut + JumpToDateDialog + CalendarView.jumpToDate + fc-date-flash
+  - [x] 07-03-PLAN.md — Density badge (POLISH-03): dayMaxEvents=true + moreLinkContent → DensityBadge
+  - [x] 07-04-PLAN.md — Quick-duplicate (POLISH-04): DeadlineForm prefillValues + EventPopover/DeadlineRow Duplicate buttons
 **UI hint**: yes
 
 ---
@@ -166,7 +166,10 @@ Decimal phases appear between their surrounding integers in numeric order.
   1. The lawyer can open the app from their phone on the tailnet and view all current deadlines — no VPN client required beyond Tailscale.
   2. Setup is documented as a single `tailscale serve` command; no app source files need modification.
   3. The Tailscale hostname is in the CORS allowed-origins list; the app does not reject requests from the travel laptop.
-**Plans**: TBD
+**Plans**: 3 plans
+  - [ ] 08-01-PLAN.md — CORS extension for TAILSCALE_HOSTNAME env var + startup log line (REMOTE-03)
+  - [ ] 08-02-PLAN.md — Tailscale-User-Login middleware wiring + /api/identity debug endpoint (REMOTE-04)
+  - [ ] 08-03-PLAN.md — Tailscale Serve runbook in DEPLOYMENT.md + README cross-link + docs-exist anchors (REMOTE-01, REMOTE-02)
 
 ### Phase 9: Desktop Wallpaper
 **Goal**: The lawyer's Windows desktop wallpaper automatically updates every 30 minutes (and within ~10 seconds of any deadline change) to show a 7680×2160 screenshot of upcoming deadlines — with a "last updated" timestamp, per-monitor DPI correct on the 57" Odyssey Neo G9.
@@ -214,8 +217,8 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 4. CRUD Completions & Type Management | 4/4 | Complete   | 2026-05-23 |
 | 5. Ultrawide Layout & Keyboard | 4/4 | Complete   | 2026-05-23 |
 | 6. Safety Hardening & Windows Service | 4/4 | Complete   | 2026-05-24 |
-| 7. Polish & Quick Wins | 0/4 | Not started | - |
-| 8. Remote Access | 0/TBD | Not started | - |
+| 7. Polish & Quick Wins | 4/4 | Complete   | 2026-05-24 |
+| 8. Remote Access | 0/3 | Not started | - |
 | 9. Desktop Wallpaper | 0/TBD | Not started | - |
 | 10. Email Digest | 0/TBD | Not started | - |
 | 11. Natural-Language Quick-Add | 0/TBD | Not started | - |
