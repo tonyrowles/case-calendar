@@ -148,7 +148,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Pressing `g` opens a date input; pressing Enter jumps the calendar to that date.
   3. When multiple deadlines share a date and do not all fit in the calendar cell, a density badge shows the overflow count.
   4. The lawyer can duplicate an existing deadline; the new-deadline form opens pre-filled with the source values, ready to save or adjust.
-**Plans**: TBD
+**Plans**: 4 plans
+  - [ ] 07-01-PLAN.md — iCal feed (POLISH-01): GET /api/deadlines.ics + SubscribeIcalItem settings panel row
+  - [ ] 07-02-PLAN.md — Jump-to-date (POLISH-02): g shortcut + JumpToDateDialog + CalendarView.jumpToDate + fc-date-flash
+  - [ ] 07-03-PLAN.md — Density badge (POLISH-03): dayMaxEvents=true + moreLinkContent → DensityBadge
+  - [ ] 07-04-PLAN.md — Quick-duplicate (POLISH-04): DeadlineForm prefillValues + EventPopover/DeadlineRow Duplicate buttons
 **UI hint**: yes
 
 ---
@@ -210,7 +214,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 4. CRUD Completions & Type Management | 4/4 | Complete   | 2026-05-23 |
 | 5. Ultrawide Layout & Keyboard | 4/4 | Complete   | 2026-05-23 |
 | 6. Safety Hardening & Windows Service | 4/4 | Complete   | 2026-05-24 |
-| 7. Polish & Quick Wins | 0/TBD | Not started | - |
+| 7. Polish & Quick Wins | 0/4 | Not started | - |
 | 8. Remote Access | 0/TBD | Not started | - |
 | 9. Desktop Wallpaper | 0/TBD | Not started | - |
 | 10. Email Digest | 0/TBD | Not started | - |
