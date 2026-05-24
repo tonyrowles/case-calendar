@@ -31,7 +31,7 @@ NOT in this phase:
 
 ### SMTP Client + Config Loading (EMAIL-02)
 
-- **Library** — `nodemailer` 7.x. Industry standard, supports MIME multipart, auth, TLS, STARTTLS natively. Add to `dependencies`.
+- **Library** — `nodemailer` ^8.0.0 (current latest per research; breaking change limited to error code `NoAuth` → `ENOAUTH` from 7.x → 8.x — irrelevant here). Industry standard, supports MIME multipart, auth, TLS, STARTTLS natively. Add to `dependencies`. Also add `dotenv` (NOT yet installed) and `@types/nodemailer` (dev).
 - **Config loader** — `dotenv` package (add to dependencies), `dotenv.config({ path: '.env.local' })` at worker startup. `.env.local` is gitignored.
 - **Required env vars** —
   - `SMTP_HOST` (e.g., `smtp.gmail.com`)
