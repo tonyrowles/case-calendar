@@ -1,10 +1,11 @@
 ---
 phase: 7
 slug: polish-quick-wins
-status: draft
+status: approved
 shadcn_initialized: true
 preset: "default / slate / cssVariables"
 created: 2026-05-23
+reviewed_at: 2026-05-23
 ---
 
 # Phase 7 — UI Design Contract: Polish & Quick Wins
@@ -37,7 +38,7 @@ Declared values (must be multiples of 4):
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| xs | 4px | Icon gap inside DensityBadge (`gap-1`); icon-to-label gap in Duplicate button |
+| xs | 4px | Icon gap inside DensityBadge (`gap-1`); icon-to-label gap in Duplicate button; DensityBadge vertical padding (`py-1`) |
 | sm | 8px | Inline padding on DensityBadge (`px-2`); gap between EventPopover action buttons |
 | md | 16px | Default padding inside JumpToDateDialog content area; padding around SubscribeIcalItem |
 | lg | 24px | Section padding in settings panel around SubscribeIcalItem |
@@ -46,7 +47,6 @@ Declared values (must be multiples of 4):
 | 3xl | 64px | — (not used in Phase 7 surfaces) |
 
 Exceptions:
-- DensityBadge vertical padding: `py-0.5` (2px) — matches existing EventPill compact treatment; deliberate sub-4px exception for inline badge sizing.
 - Touch targets for Duplicate icon button in DeadlineRow: minimum 28px height (`h-7`) matching the existing Delete button in DeadlineRow (`h-7 px-2`).
 - JumpToDateDialog: `max-w-sm` (384px) — narrower than the standard `max-w-md` (448px) used by ShortcutsDialog; the shadcn Calendar fits comfortably at this width.
 
@@ -57,13 +57,15 @@ Exceptions:
 | Role | Size | Weight | Line Height |
 |------|------|--------|-------------|
 | Body | 14px (text-sm) | 400 (regular) | 1.5 |
-| Label / Badge | 12px (text-xs) | 500 (medium) | 1 (leading-none for inline badges) |
+| Label / Badge | 12px (text-xs) | 600 (semibold) | 1 (leading-none for inline badges) |
 | Dialog heading | 16px (text-base) | 600 (semibold) | 1.2 |
 | Keyboard key (kbd) | 12px (text-xs, font-mono) | 400 | 1 |
 
+Two weights only: 400 (regular) and 600 (semibold). Weight 500 is not used in Phase 7.
+
 Phase 7 does not introduce new type sizes. All sizes match the existing codebase pattern:
 - `text-sm font-semibold` for popover/dialog headings (matches EventPopover `h3` and ShortcutsDialog title)
-- `text-xs font-medium` for the DensityBadge `+N` text (matches `.fc-col-header-cell-cushion` and `.fc-daygrid-more-link`)
+- `text-xs font-semibold` for the DensityBadge `+N` text — promoted from `font-medium` to align with the 2-weight constraint; the badge is muted gray so `font-semibold` at 12px reads as quiet, not heavy
 - `text-sm text-muted-foreground` for descriptive/secondary copy (matches DeadlineRow and EventPopover body text)
 
 ---
@@ -122,7 +124,7 @@ Rule: "deadline" singular when N=1; "deadlines" plural when N>1. Example: "1 mor
 
 | Element | Copy |
 |---------|------|
-| EventPopover button label | Duplicate |
+| EventPopover button label | Duplicate Deadline |
 | DeadlineRow icon button aria-label | Duplicate {caseLabel} |
 | DeadlineForm heading when in prefill mode | New Deadline (unchanged — this is CREATE mode, not edit) |
 
@@ -252,7 +254,7 @@ DensityBadge component (can be inline in CalendarView or in `DensityBadge.tsx`):
 ```tsx
 // Exact Tailwind classes (locked):
 <span
-  className="density-badge bg-muted text-muted-foreground rounded-full px-2 py-0.5 text-xs font-medium"
+  className="density-badge bg-muted text-muted-foreground rounded-full px-2 py-1 text-xs font-semibold"
   aria-label={`${count} more deadline${count === 1 ? '' : 's'} on ${formattedDate}`}
 >
   +{count}
@@ -266,7 +268,7 @@ FullCalendar config changes in `CalendarView.tsx`:
 
 ### 4. Duplicate Button — EventPopover
 
-The EventPopover currently shows case label, type badge, date, and description. Add a Duplicate button:
+The EventPopover currently shows case label, type badge, date, and description. Add a Duplicate Deadline button:
 
 ```
 ┌──────────────────────────────────────┐
@@ -275,14 +277,14 @@ The EventPopover currently shows case label, type badge, date, and description. 
 │ ─────────────────────────────────── │
 │ (No description)                     │
 │                                      │
-│ [Duplicate]              [Edit]  [X] │  ← action row
+│ [Duplicate Deadline]     [Edit]  [X] │  ← action row
 └──────────────────────────────────────┘
 ```
 
 - Action row: `flex items-center gap-2 mt-3 pt-2 border-t border-border`
-- Duplicate button: shadcn `Button` variant `outline` size `sm`
+- Duplicate Deadline button: shadcn `Button` variant `outline` size `sm`
   - Icon: lucide-react `Copy` at 14px (`h-3.5 w-3.5`)
-  - Label: "Duplicate"
+  - Label: "Duplicate Deadline"
   - `aria-label`: "Duplicate this deadline"
 - On click: call `onDuplicate(deadlineId)` callback prop; popover closes.
 
@@ -360,7 +362,7 @@ User selects date in JumpToDateDialog
 ### Quick-Duplicate Flow
 
 ```
-User clicks Duplicate (EventPopover or DeadlineRow)
+User clicks Duplicate Deadline (EventPopover or DeadlineRow)
   │
   ├─ App.tsx: setDuplicateSource(deadline)  [Deadline object]
   │
