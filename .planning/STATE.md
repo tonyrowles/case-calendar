@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-05-21)
 Phase: Milestone v1.0 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-05-25 — Milestone v1.0 completed and archived
+Last activity: 2026-05-25 -- Completed quick task 260525-jev: Fix PowerShell 5.1 parse error in nssm-install.ps1 (non-ASCII em-dashes)
 
 ## Performance Metrics
 
@@ -85,6 +85,12 @@ None yet.
 
 - NSSM Windows service (OPS-03/04) requires the user's actual Windows TZ string confirmed as `America/Los_Angeles` — verify before Phase 6 executes
 - Phase 9 (Desktop Wallpaper) flagged for research phase during planning: IDesktopWallpaper COM interface, per-monitor DPI on 57" Odyssey Neo G9, Playwright at 7680x2160 — plan accordingly
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 260525-jev | Fix PowerShell 5.1 parse error in nssm-install.ps1 (non-ASCII em-dashes) | 2026-05-25 | 722be17 | [260525-jev-fix-powershell-5-1-parse-error-in-nssm-i](./quick/260525-jev-fix-powershell-5-1-parse-error-in-nssm-i/) |
 
 ## Deferred Items
 
