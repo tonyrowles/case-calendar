@@ -24,9 +24,9 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 ### v2: Extensions
 
-- [ ] **Phase 8: Remote Access** - Tailscale Serve; CORS update; req.user wiring from Tailscale identity header
-- [ ] **Phase 9: Desktop Wallpaper** - Playwright screenshot worker; node-cron + on-mutation trigger; PowerShell IDesktopWallpaper; per-monitor DPI verified on the 57" Odyssey Neo G9
-- [ ] **Phase 10: Email Digest** - node-cron + nodemailer daily 7 AM digest; SMTP config in .env.local; plain-text + HTML
+- [x] **Phase 8: Remote Access** - Tailscale Serve; CORS update; req.user wiring from Tailscale identity header (completed 2026-05-24)
+- [x] **Phase 9: Desktop Wallpaper** - Playwright screenshot worker; node-cron + on-mutation trigger; PowerShell IDesktopWallpaper; per-monitor DPI verified on the 57" Odyssey Neo G9 (completed 2026-05-24)
+- [x] **Phase 10: Email Digest** - node-cron + nodemailer daily 7 AM digest; SMTP config in .env.local; plain-text + HTML (completed 2026-05-24)
 - [ ] **Phase 11: Natural-Language Quick-Add** - LLM parse endpoint wired to cmdk shell; form pre-fill confirmation; user confirms before save (no auto-save of NL output)
 
 ## Phase Details
@@ -167,9 +167,9 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Setup is documented as a single `tailscale serve` command; no app source files need modification.
   3. The Tailscale hostname is in the CORS allowed-origins list; the app does not reject requests from the travel laptop.
 **Plans**: 3 plans
-  - [ ] 08-01-PLAN.md — CORS extension for TAILSCALE_HOSTNAME env var + startup log line (REMOTE-03)
-  - [ ] 08-02-PLAN.md — Tailscale-User-Login middleware wiring + /api/identity debug endpoint (REMOTE-04)
-  - [ ] 08-03-PLAN.md — Tailscale Serve runbook in DEPLOYMENT.md + README cross-link + docs-exist anchors (REMOTE-01, REMOTE-02)
+  - [x] 08-01-PLAN.md — CORS extension for TAILSCALE_HOSTNAME env var + startup log line (REMOTE-03)
+  - [x] 08-02-PLAN.md — Tailscale-User-Login middleware wiring + /api/identity debug endpoint (REMOTE-04)
+  - [x] 08-03-PLAN.md — Tailscale Serve runbook in DEPLOYMENT.md + README cross-link + docs-exist anchors (REMOTE-01, REMOTE-02)
 
 ### Phase 9: Desktop Wallpaper
 **Goal**: The lawyer's Windows desktop wallpaper automatically updates every 30 minutes (and within ~10 seconds of any deadline change) to show a 7680×2160 screenshot of upcoming deadlines — with a "last updated" timestamp, per-monitor DPI correct on the 57" Odyssey Neo G9.
@@ -180,7 +180,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   1. After saving or editing a deadline, the desktop wallpaper updates within ~10 seconds to reflect the change — without any manual action.
   2. The wallpaper refreshes on a 30-minute schedule even with no deadline activity; a "last updated" timestamp is visible on the wallpaper image.
   3. The wallpaper renders correctly on the 57" Odyssey Neo G9 at native resolution with correct per-monitor DPI; colors match the in-app type palette exactly.
-**Plans**: TBD
+**Plans**: 4 plans
+  - [x] 09-01-PLAN.md — Wallpaper worker: Playwright + node-cron + onMutation debounce + retention + index.ts wiring + wallpaper:once script (WALL-01, WALL-02, WALL-04, WALL-05)
+  - [x] 09-02-PLAN.md — /wallpaper route: 3-column ultrawide layout + ?t= timestamp footer + "All caught up" empty state (WALL-06)
+  - [x] 09-03-PLAN.md — PowerShell IDesktopWallpaper COM + spawn-apply Node module + setApplyWallpaper wiring (WALL-03 code-side)
+  - [x] 09-04-PLAN.md — Deployment runbook: nssm-install.ps1 -LogonUser (Session 0 fix), DEPLOYMENT.md Phase 9 section, README cross-link, docs-exist anchors (WALL-03 deployment, WALL-07 DPI docs)
 
 ### Phase 10: Email Digest
 **Goal**: The lawyer receives a daily 7:00 AM email listing all deadlines in the next 14 days, grouped by date with type and case label, as both plain-text and HTML — configured entirely via .env.local with no committed credentials.
@@ -191,7 +195,10 @@ Decimal phases appear between their surrounding integers in numeric order.
   1. At 7:00 AM each day, the lawyer receives an email showing deadlines for the next 14 days, grouped by date with case label and type clearly labeled.
   2. The email arrives in both plain-text and HTML form; the HTML version is readable in Outlook and Apple Mail.
   3. SMTP configuration (host, port, from, to) is read entirely from `.env.local` — no credentials are present anywhere in the committed codebase.
-**Plans**: TBD
+**Plans**: 3 plans
+  - [x] 10-01-PLAN.md — Email rendering: filterDigest + renderPlainText + renderHTML + buildSubject pure functions with snapshot tests (EMAIL-01, EMAIL-03)
+  - [x] 10-02-PLAN.md — Email worker: nodemailer + dotenv + node-cron 0 7 * * * with TZ + noOverlap, DI seam, verify fast-fail, --once entry-point, index.ts wiring (EMAIL-01, EMAIL-02)
+  - [x] 10-03-PLAN.md — Deployment runbook: .env.example template, DEPLOYMENT.md Phase 10 section (Gmail App Password, TLS port table, troubleshooting), README cross-link, docs-exist anchors, .gitignore verification (EMAIL-01, EMAIL-02)
 
 ### Phase 11: Natural-Language Quick-Add
 **Goal**: The lawyer can press Cmd/Ctrl+K, type a free-text deadline like "Smith deposition June 15", see the form pre-filled with parsed values, and confirm before save — with the parser model choice documented in PROJECT.md.
@@ -202,7 +209,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   1. Pressing Cmd+K (or Ctrl+K) opens the command bar; typing a natural-language deadline description and pressing Enter sends it to the parse endpoint.
   2. The new-deadline form opens pre-filled with the parsed case label, type, date, and description; the lawyer must click Save to confirm — the deadline is never auto-saved from NL output.
   3. The choice of parser model (local Ollama vs hosted API) and its rationale is recorded in PROJECT.md Key Decisions.
-**Plans**: TBD
+**Plans**: 4 plans
+  - [ ] 11-01-PLAN.md — nl-parser library: @anthropic-ai/sdk + parseDeadline() + DI seam (setAnthropicImpl/__resetAnthropicImpl) + ParserUnconfigured/ParserFailed/ParserTimeout error classes + strict tool_use with claude-sonnet-4-6 + maxRetries:0 + 10s timeout (NL-02)
+  - [ ] 11-02-PLAN.md — Parse route: POST /api/deadlines/parse with Zod-validated body, typeName→typeId resolution + "Other" fallback, SAFE-03 parseLocalDate date validation, 200/422/503/504 status mapping (NL-02)
+  - [ ] 11-03-PLAN.md — Client wiring: parseDeadline api helper + CommandPaletteShell NL behavior (input/mutation/Enter/error display/shouldFilter=false) + App.tsx nlSource state + merged prefillValues + amber Review&save banner (NL-01, NL-03)
+  - [ ] 11-04-PLAN.md — Docs + decision: PROJECT.md Key Decisions row (locked text per CONTEXT) + DEPLOYMENT.md Phase 11 section + README cross-link + .env.example ANTHROPIC_API_KEY + parse:once CLI + docs-exist anchors (NL-04, NL-02)
 
 ## Progress
 
@@ -218,7 +229,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 5. Ultrawide Layout & Keyboard | 4/4 | Complete   | 2026-05-23 |
 | 6. Safety Hardening & Windows Service | 4/4 | Complete   | 2026-05-24 |
 | 7. Polish & Quick Wins | 4/4 | Complete   | 2026-05-24 |
-| 8. Remote Access | 0/3 | Not started | - |
-| 9. Desktop Wallpaper | 0/TBD | Not started | - |
-| 10. Email Digest | 0/TBD | Not started | - |
-| 11. Natural-Language Quick-Add | 0/TBD | Not started | - |
+| 8. Remote Access | 3/3 | Complete   | 2026-05-24 |
+| 9. Desktop Wallpaper | 4/4 | Complete   | 2026-05-24 |
+| 10. Email Digest | 3/3 | Complete   | 2026-05-24 |
+| 11. Natural-Language Quick-Add | 0/4 | Planned | - |
