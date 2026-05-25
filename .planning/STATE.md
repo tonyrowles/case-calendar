@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
+status: Awaiting next milestone
 stopped_at: Completed 01-scaffold-save/01-04-PLAN.md (smoke gate deferred by user)
-last_updated: "2026-05-24T02:55:45.046Z"
-last_activity: 2026-05-24 -- Phase 06 execution started
+last_updated: "2026-05-25T01:26:08.031Z"
+last_activity: 2026-05-25 — Milestone v1.0 completed and archived
 progress:
   total_phases: 11
-  completed_phases: 5
-  total_plans: 24
-  completed_plans: 20
-  percent: 45
+  completed_phases: 11
+  total_plans: 42
+  completed_plans: 42
+  percent: 100
 ---
 
 # Project State
@@ -21,16 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-21)
 
 **Core value:** Never lose a deadline — every upcoming case deadline visible at a glance, editable in seconds, reachable without hunting through tabs.
-**Current focus:** Phase 06 — Safety Hardening & Windows Service
+**Current focus:** Phase 11 — Natural-Language Quick-Add
 
 ## Current Position
 
-Phase: 06 (Safety Hardening & Windows Service) — EXECUTING
-Plan: 1 of 4
-Status: Executing Phase 06
-Last activity: 2026-05-24 -- Phase 06 execution started
-
-Progress: [██████████] 100%
+Phase: Milestone v1.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-05-25 — Milestone v1.0 completed and archived
 
 ## Performance Metrics
 
@@ -90,12 +88,29 @@ None yet.
 
 ## Deferred Items
 
+Items acknowledged and deferred at v1.0 milestone close on 2026-05-24:
+
 | Category | Item | Status | Deferred At |
 |----------|------|--------|-------------|
 | smoke-gate | Phase 1 manual smoke checklist (01-04 Task 4): 10-step human verification covering OPS-01, SAFE-04, SAFE-05, SAFE-06, SAFE-07, SAFE-09 — run before entering real client data | pending | 2026-05-21 |
+| verification-uat | Phase 1 human_needed UAT items in 01-VERIFICATION.md | acknowledged | 2026-05-24 |
+| verification-uat | Phase 2 human_needed UAT items in 02-VERIFICATION.md | acknowledged | 2026-05-24 |
+| verification-uat | Phase 3 human_needed UAT items in 03-VERIFICATION.md | acknowledged | 2026-05-24 |
+| verification-uat | Phase 4 human_needed UAT items in 04-VERIFICATION.md | acknowledged | 2026-05-24 |
+| verification-uat | Phase 5 human_needed UAT items in 05-VERIFICATION.md | acknowledged | 2026-05-24 |
+| verification-uat | Phase 6 human_needed UAT items in 06-VERIFICATION.md | acknowledged | 2026-05-24 |
+| verification-uat | Phase 7 human_needed UAT items (Outlook subscription, density badge, fc-date-flash, EventPopover Duplicate, keyboard focus-visible) | acknowledged | 2026-05-24 |
+| verification-uat | Phase 8 human_needed UAT items (Tailnet phone reachability, header injection, loopback fallback) | acknowledged | 2026-05-24 |
+| verification-uat | Phase 9 human_needed UAT items (Odyssey Neo G9 render, 10s wallpaper update, 30-min cron, NSSM Session 1, COM apply, wallpaper:once, Chromium memory) | acknowledged | 2026-05-24 |
+| verification-uat | Phase 10 human_needed UAT items (Live SMTP send, Outlook + Apple Mail rendering, 7am cron, plain-text reader, .env.local ACL) | acknowledged | 2026-05-24 |
+| verification-uat | Phase 11 human_needed UAT items (Real Anthropic parse, 503 fallback, NL-03 no-auto-save, parse:once CLI, prompt-injection probe) | acknowledged | 2026-05-24 |
 
 ## Session Continuity
 
 Last session: 2026-05-23T17:12:59.884Z
 Stopped at: Completed 01-scaffold-save/01-04-PLAN.md (smoke gate deferred by user)
 Resume file: None
+
+## Operator Next Steps
+
+- Start the next milestone with /gsd-new-milestone
