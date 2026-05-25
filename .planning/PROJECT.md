@@ -59,6 +59,7 @@ A self-hosted, single-user webapp for a practicing lawyer to track every active 
 - **Workstation:** 57" Odyssey Neo G9 (32:9 super-ultrawide, ~7680×2160). Lots of screen real estate, frequently cluttered. Win+D is the user's "show me my desktop" muscle memory, which seeds the eventual wallpaper-as-calendar idea.
 - **Privacy:** Client deadlines reflect privileged information. Local-first hosting is a deliberate privacy choice — data never leaves the user's machine in v1.
 - **Confidence note:** Phase 1 ships a tool the user wants to use daily; downstream phases (remote, wallpaper, NL) are real but should not pull weight on the v1 design.
+- **NL parsing exception (Phase 11):** The natural-language quick-add command bar is the one deliberate exception to the "no third-party data" privacy stance. When ANTHROPIC_API_KEY is set, free text typed into Cmd+K is sent to Anthropic Claude for structured parsing. The exception is scoped to explicit user invocation only; it is disabled when the key is unset. See docs/DEPLOYMENT.md#nl-quick-add-phase-11.
 
 ## Constraints
 
@@ -83,6 +84,9 @@ A self-hosted, single-user webapp for a practicing lawyer to track every active 
 | Ultrawide-first layout, responsive collapse | Primary use case is the 32:9 monitor; not designing for it would waste the user's screen | — Pending |
 | Wallpaper layer deferred to Phase 2+ | Get the webapp right first; wallpaper is risky/novel and shouldn't gate the MVP | — Pending |
 | Date-only deadlines, no time-of-day field | Matches how legal deadlines work in practice; time can go in description | — Pending |
+| NL parser uses Anthropic Claude (hosted) | Best-in-class reasoning for sparse free-text; ANTHROPIC_API_KEY in .env.local; only invoked when user opens Cmd+K and submits — never invoked for stored/displayed deadlines | Accepted scope deviation from "no third-party data" — only NL inputs leave the machine; structured DB data does not |
+
+> **Note on NL Quick-Add (Phase 11):** NL parser is optional — disabled by default when ANTHROPIC_API_KEY unset; data stays local in that mode. When enabled, only the free text typed into the Cmd+K palette is sent to Anthropic — stored deadlines and case labels are never transmitted.
 
 ## Evolution
 
