@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-05-21)
 Phase: Milestone v1.0 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-05-26 -- Completed quick task 260525-r3d: Fix nssm-install.ps1 first-run failure (ErrorActionPreference scoping around nssm probes)
+Last activity: 2026-05-26 -- Completed quick task 260525-rso: Fix silent service-install failure (Admin elevation checks + nssm exit-code gates)
 
 ## Performance Metrics
 
@@ -92,6 +92,7 @@ None yet.
 |---|-------------|------|--------|-----------|
 | 260525-jev | Fix PowerShell 5.1 parse error in nssm-install.ps1 (non-ASCII em-dashes) | 2026-05-25 | 722be17 | [260525-jev-fix-powershell-5-1-parse-error-in-nssm-i](./quick/260525-jev-fix-powershell-5-1-parse-error-in-nssm-i/) |
 | 260525-r3d | Fix nssm-install.ps1 first-run failure: scope ErrorActionPreference around nssm status/stop probes so missing service no longer triggers PS 5.1 NativeCommandError | 2026-05-26 | f740423 | [260525-r3d-fix-nssm-install-ps1-first-run-failure-i](./quick/260525-r3d-fix-nssm-install-ps1-first-run-failure-i/) |
+| 260525-rso | Fix silent service-install failure: add Administrator elevation pre-checks to nssm-install.ps1 + setup.ps1 and gate every nssm install/set call on exit code via Invoke-Nssm helper | 2026-05-26 | 4842570 | [260525-rso-fix-silent-service-install-failure-add-a](./quick/260525-rso-fix-silent-service-install-failure-add-a/) |
 
 ## Deferred Items
 
