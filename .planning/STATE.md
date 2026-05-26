@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-05-21)
 Phase: Milestone v1.0 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-05-26 -- Completed quick task 260525-s3f: Add drizzle-kit push step to setup.ps1 (fixes deadline_types missing on fresh install)
+Last activity: 2026-05-26 -- Completed quick task 260525-slo: Gate Phase 9 wallpaper behind WALLPAPER_ENABLED env flag (default off)
 
 ## Performance Metrics
 
@@ -94,6 +94,7 @@ None yet.
 | 260525-r3d | Fix nssm-install.ps1 first-run failure: scope ErrorActionPreference around nssm status/stop probes so missing service no longer triggers PS 5.1 NativeCommandError | 2026-05-26 | f740423 | [260525-r3d-fix-nssm-install-ps1-first-run-failure-i](./quick/260525-r3d-fix-nssm-install-ps1-first-run-failure-i/) |
 | 260525-rso | Fix silent service-install failure: add Administrator elevation pre-checks to nssm-install.ps1 + setup.ps1 and gate every nssm install/set call on exit code via Invoke-Nssm helper | 2026-05-26 | 4842570 | [260525-rso-fix-silent-service-install-failure-add-a](./quick/260525-rso-fix-silent-service-install-failure-add-a/) |
 | 260525-s3f | Add Step 3.5 (drizzle-kit push) to setup.ps1 between build and test so fresh installs create the deadline_types table before npm run start or NSSM service start | 2026-05-26 | 6e0fedb | [260525-s3f-fix-missing-drizzle-schema-push-in-setup](./quick/260525-s3f-fix-missing-drizzle-schema-push-in-setup/) |
+| 260525-slo | Gate Phase 9 wallpaper behind WALLPAPER_ENABLED env flag (default off): server skips startWallpaperWorker, setup.ps1 skips Playwright install, NSSM can now run as LocalSystem without -LogonUser | 2026-05-26 | d268a4c | [260525-slo-add-wallpaper-enabled-env-flag-default-o](./quick/260525-slo-add-wallpaper-enabled-env-flag-default-o/) |
 
 ## Deferred Items
 
