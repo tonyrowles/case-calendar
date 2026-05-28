@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-05-21)
 Phase: Milestone v1.0 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-05-26 -- Completed quick task 260525-szi: Fix test clobbering dist/client/index.html + harden setup.ps1 build-skip with pattern-based sanity check
+Last activity: 2026-05-27 -- Completed quick task 260527-mng: Rewrite docs/DEPLOYMENT.md against current install pipeline (LocalSystem default, WALLPAPER_ENABLED gate, Task Scheduler alternative)
 
 ## Performance Metrics
 
@@ -96,6 +96,7 @@ None yet.
 | 260525-s3f | Add Step 3.5 (drizzle-kit push) to setup.ps1 between build and test so fresh installs create the deadline_types table before npm run start or NSSM service start | 2026-05-26 | 6e0fedb | [260525-s3f-fix-missing-drizzle-schema-push-in-setup](./quick/260525-s3f-fix-missing-drizzle-schema-push-in-setup/) |
 | 260525-slo | Gate Phase 9 wallpaper behind WALLPAPER_ENABLED env flag (default off): server skips startWallpaperWorker, setup.ps1 skips Playwright install, NSSM can now run as LocalSystem without -LogonUser | 2026-05-26 | d268a4c | [260525-slo-add-wallpaper-enabled-env-flag-default-o](./quick/260525-slo-add-wallpaper-enabled-env-flag-default-o/) |
 | 260525-szi | Stop tests/serve-static.test.ts from clobbering dist/client/index.html (backup+restore in beforeAll/afterAll) and add /assets/index- pattern sanity check to setup.ps1 build-skip so a stub artifact can never masquerade as a real Vite build | 2026-05-26 | 5160746 | [260525-szi-fix-serve-static-test-ts-overwriting-dis](./quick/260525-szi-fix-serve-static-test-ts-overwriting-dis/) |
+| 260527-mng | Rewrite docs/DEPLOYMENT.md against current install pipeline: LocalSystem default, WALLPAPER_ENABLED flag (default off), Task Scheduler as first-class no-password alternative, db:push Step 3.5, elevation pre-check, expanded troubleshooting table, ASCII-only across the entire doc | 2026-05-27 | dd6cecc | [260527-mng-rewrite-docs-deployment-md-to-match-curr](./quick/260527-mng-rewrite-docs-deployment-md-to-match-curr/) |
 
 ## Deferred Items
 
