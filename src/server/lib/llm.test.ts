@@ -4,6 +4,7 @@ import { describe, it, expect, afterEach, beforeEach } from 'vitest'
 import {
   __resetOpenAIParse,
   __setOpenAIParse,
+  cloudFallbackProvider,
   LlmCallError,
   llmConfigured,
   llmProvider,
@@ -22,19 +23,30 @@ const ok = <T>(parsed: T): OpenAIParsedResult<T> => ({
 })
 
 describe('llmProvider / llmConfigured', () => {
-  it('OpenAI when OPENAI_API_KEY is set, else Anthropic; LLM_PROVIDER overrides', () => {
-    expect(llmProvider({ OPENAI_API_KEY: 'sk' })).toBe('openai')
-    expect(llmProvider({ ANTHROPIC_API_KEY: 'a' })).toBe('anthropic')
-    expect(llmProvider({})).toBe('anthropic')
+  it('defaults to local-first; LLM_PROVIDER selects local, local-only, openai, or anthropic', () => {
+    expect(llmProvider({})).toBe('local')
+    expect(llmProvider({ OPENAI_API_KEY: 'sk' })).toBe('local')
+    expect(llmProvider({ ANTHROPIC_API_KEY: 'a' })).toBe('local')
+    expect(llmProvider({ LLM_PROVIDER: 'local-only' })).toBe('local-only')
     expect(llmProvider({ OPENAI_API_KEY: 'sk', LLM_PROVIDER: 'anthropic' })).toBe('anthropic')
     expect(llmProvider({ LLM_PROVIDER: 'OpenAI' })).toBe('openai')
   })
 
-  it('configured only when the selected provider has a key', () => {
-    expect(llmConfigured({ OPENAI_API_KEY: 'sk' })).toBe(true)
-    expect(llmConfigured({ ANTHROPIC_API_KEY: 'a' })).toBe(true)
+  it('cloudFallbackProvider picks OpenAI first, else Anthropic, else null', () => {
+    expect(cloudFallbackProvider({ OPENAI_API_KEY: 'sk', ANTHROPIC_API_KEY: 'a' })).toBe('openai')
+    expect(cloudFallbackProvider({ ANTHROPIC_API_KEY: 'a' })).toBe('anthropic')
+    expect(cloudFallbackProvider({})).toBeNull()
+  })
+
+  it('configured out of the box in local mode; cloud modes require their API key', () => {
+    expect(llmConfigured({})).toBe(true)
+    expect(llmConfigured({ LLM_PROVIDER: 'local-only' })).toBe(true)
+    expect(llmConfigured({ LLM_PROVIDER: 'local-only', LOCAL_LLM_URL: 'none', LOCAL_LLM_FALLBACK_URL: 'none' })).toBe(false)
+    expect(llmConfigured({ LLM_PROVIDER: 'local', LOCAL_LLM_URL: 'none', LOCAL_LLM_FALLBACK_URL: 'none', OPENAI_API_KEY: 'sk' })).toBe(true)
+    expect(llmConfigured({ LLM_PROVIDER: 'openai', OPENAI_API_KEY: 'sk' })).toBe(true)
+    expect(llmConfigured({ LLM_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'a' })).toBe(true)
     expect(llmConfigured({ LLM_PROVIDER: 'openai', ANTHROPIC_API_KEY: 'a' })).toBe(false)
-    expect(llmConfigured({})).toBe(false)
+    expect(llmConfigured({ LLM_PROVIDER: 'anthropic' })).toBe(false)
   })
 
   it('OPENAI_MODEL defaults to gpt-5.6', () => {
@@ -49,7 +61,7 @@ describe('OpenAI path', () => {
   beforeEach(() => {
     calls = []
     delete process.env.ANTHROPIC_API_KEY
-    delete process.env.LLM_PROVIDER
+    process.env.LLM_PROVIDER = 'openai'
     process.env.OPENAI_API_KEY = 'sk-test'
   })
   afterEach(() => {

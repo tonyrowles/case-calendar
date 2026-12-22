@@ -1,9 +1,11 @@
 /**
  * Which LLM provider powers quick-add, Import and Email Import, plus the OpenAI call.
  *
- *   LLM_PROVIDER=openai | anthropic   explicit choice (optional)
- *   otherwise: OpenAI when OPENAI_API_KEY is set, else Anthropic (ANTHROPIC_API_KEY)
- *   OPENAI_MODEL                       default gpt-5.6
+ *   LLM_PROVIDER=local | local-only | openai | anthropic
+ *   default (unset): local — WSL primary (http://127.0.0.1:8000/v1, auto -> Muse Glimmer)
+ *                    -> LAN fallback (http://192.168.1.100:11434/v1, gpt-oss:20b)
+ *                    -> optional cloud fallback (OpenAI / Anthropic) if an API key is set.
+ *   OPENAI_MODEL     default gpt-5.6
  *
  * OpenAI requests use the Responses API with structured outputs (responses.parse +
  * zodTextFormat) and store: false, so request/response content is not kept as a stored
@@ -13,24 +15,39 @@ import OpenAI from 'openai'
 import { zodTextFormat } from 'openai/helpers/zod'
 import type { z } from 'zod'
 import { logger } from '../logger.js'
+import { localLlmConfig } from './local-llm.js'
 
-export type LlmProvider = 'openai' | 'anthropic'
+export type LlmProvider = 'local' | 'local-only' | 'openai' | 'anthropic'
 
 export const DEFAULT_OPENAI_MODEL = 'gpt-5.6'
 
 export function llmProvider(env: NodeJS.ProcessEnv = process.env): LlmProvider {
   const explicit = env.LLM_PROVIDER?.trim().toLowerCase()
-  if (explicit === 'openai' || explicit === 'anthropic') return explicit
-  return env.OPENAI_API_KEY ? 'openai' : 'anthropic'
+  if (explicit === 'local' || explicit === 'local-only' || explicit === 'openai' || explicit === 'anthropic') {
+    return explicit
+  }
+  return 'local'
 }
 
-/** True when the selected provider has its API key. */
+/** Which cloud provider is available as a fallback when local/LAN endpoints are unreachable. */
+export function cloudFallbackProvider(env: NodeJS.ProcessEnv = process.env): 'openai' | 'anthropic' | null {
+  if (env.OPENAI_API_KEY) return 'openai'
+  if (env.ANTHROPIC_API_KEY) return 'anthropic'
+  return null
+}
+
+/** True when the selected provider can serve requests. */
 export function llmConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
-  return llmProvider(env) === 'openai' ? !!env.OPENAI_API_KEY : !!env.ANTHROPIC_API_KEY
+  const provider = llmProvider(env)
+  if (provider === 'openai') return !!env.OPENAI_API_KEY
+  if (provider === 'anthropic') return !!env.ANTHROPIC_API_KEY
+  const local = localLlmConfig(env)
+  if (local.primary || local.fallback) return true
+  return provider === 'local' && cloudFallbackProvider(env) !== null
 }
 
 export const LLM_UNCONFIGURED_MESSAGE =
-  'Add an OpenAI or Anthropic API key in Settings > Setup to enable reading deadlines from text.'
+  'Configure a local LLM endpoint or an OpenAI / Anthropic API key in Settings > Setup to enable reading deadlines from text.'
 
 export function openaiModel(env: NodeJS.ProcessEnv = process.env): string {
   return env.OPENAI_MODEL?.trim() || DEFAULT_OPENAI_MODEL
@@ -39,7 +56,7 @@ export function openaiModel(env: NodeJS.ProcessEnv = process.env): string {
 /** A failed/declined/truncated model call, with a message fit to show the user. */
 export class LlmCallError extends Error {
   name = 'LlmCallError'
-  constructor(message: string, readonly kind: 'refusal' | 'truncated' | 'timeout' | 'failed') {
+  constructor(message: string, readonly kind: 'refusal' | 'truncated' | 'timeout' | 'unreachable' | 'failed') {
     super(message)
   }
 }

@@ -22,7 +22,7 @@ import { ImapFlow } from 'imapflow'
 import { simpleParser, type ParsedMail } from 'mailparser'
 import { logger } from '../logger.js'
 import { addEmailImport, getAllDeadlineTypes, hasEmailImport, listDistinctCaseLabels } from '../queries.js'
-import { ExtractorFailedError, extractDeadlines } from '../lib/deadline-extractor.js'
+import { ExtractorFailedError, ExtractorUnavailableError, extractDeadlines } from '../lib/deadline-extractor.js'
 import { toProposals } from '../lib/proposals.js'
 import { llmConfigured } from '../lib/llm.js'
 import { toISODateString } from '../../shared/lib/date.js'
@@ -128,13 +128,13 @@ function authResultsOf(mail: ParsedMail): string[] {
     .map(l => l.line.replace(/^authentication-results:\s*/i, '').replace(/\r?\n\s+/g, ' '))
 }
 
-export interface PollResult { checked: number; added: number; rejected: number; failed: number; skippedNoKey: number }
+export interface PollResult { checked: number; added: number; rejected: number; failed: number; skippedNoKey: number; skippedUnavailable: number }
 
 /** Check the mailbox once and record each new message. */
 export async function pollEmailImports(cfg: EmailImportConfig, now = new Date()): Promise<PollResult> {
   const since = new Date(now.getTime() - LOOKBACK_DAYS * 86_400_000)
   const sources = await fetchImpl(cfg, since)
-  const result: PollResult = { checked: sources.length, added: 0, rejected: 0, failed: 0, skippedNoKey: 0 }
+  const result: PollResult = { checked: sources.length, added: 0, rejected: 0, failed: 0, skippedNoKey: 0, skippedUnavailable: 0 }
 
   for (const source of sources) {
     const mail = await simpleParser(source)
@@ -185,6 +185,12 @@ export async function pollEmailImports(cfg: EmailImportConfig, now = new Date())
         result.added++
       }
     } catch (err) {
+      if (err instanceof ExtractorUnavailableError) {
+        // Leave unrecorded so the next poll retries once WSL / LAN Ollama is reachable
+        result.skippedUnavailable++
+        logger.warn({ err: err.message }, 'email-import: LLM unreachable; will retry on next poll')
+        continue
+      }
       const reason = err instanceof ExtractorFailedError ? err.message : 'Extraction failed unexpectedly.'
       addEmailImport({ ...base, status: 'failed', reason })
       result.failed++
@@ -214,7 +220,11 @@ export async function checkEmailNow(): Promise<void> {
     lastCheck = {
       at: new Date().toISOString(),
       ok: true,
-      error: r.skippedNoKey > 0 ? 'Emails are waiting: add an OpenAI or Anthropic API key in Settings > Setup to read them.' : null,
+      error: r.skippedNoKey > 0
+        ? 'Emails are waiting: configure a local LLM or API key in Settings > Setup to read them.'
+        : r.skippedUnavailable > 0
+          ? 'Emails are waiting: local/LAN LLM is unreachable right now (will retry automatically).'
+          : null,
     }
     if (r.added || r.rejected || r.failed) logger.info(r, 'email-import: poll')
   } catch (err) {

@@ -11,6 +11,7 @@ import { app } from '../index.js'
 import { sqlite } from '../db.js'
 import { applyConfigChanges } from '../services.js'
 import { CONFIG_KEYS, applyStoredConfig } from '../lib/config.js'
+import { __resetLocalLlmFetch, __setLocalLlmFetch } from '../lib/local-llm.js'
 
 const saved: Record<string, string | undefined> = {}
 
@@ -30,6 +31,7 @@ describe('/api/config', () => {
     vi.mocked(applyConfigChanges).mockClear()
   })
   afterEach(() => {
+    __resetLocalLlmFetch()
     for (const [k, v] of Object.entries(saved)) {
       if (v === undefined) delete process.env[k]
       else process.env[k] = v
@@ -44,7 +46,52 @@ describe('/api/config', () => {
     expect(body.fields.OPENAI_API_KEY).toEqual({ value: null, set: true, source: 'app' })
     expect(body.fields.OPENAI_MODEL).toMatchObject({ value: 'gpt-5.6-mini', source: 'app' })
     expect(JSON.stringify(await get())).not.toContain('sk-test-123')
-    expect(body.status.ai).toEqual({ provider: 'openai', configured: true })
+    expect(body.status.ai).toMatchObject({
+      provider: 'local',
+      configured: true,
+      cloudFallback: 'openai',
+      local: {
+        primaryUrl: 'http://127.0.0.1:8000/v1',
+        primaryModel: 'auto',
+        fallbackUrl: 'http://192.168.1.100:11434/v1',
+        fallbackModel: 'gpt-oss:20b',
+        reasoningEffort: 'low',
+      },
+    })
+  })
+
+  it('CF7: validates local/LAN LLM URLs and probes /api/config/llm-models safely', async () => {
+    expect((await put({
+      LOCAL_LLM_URL: 'http://127.0.0.1:8000/v1',
+      LOCAL_LLM_FALLBACK_URL: 'http://192.168.1.100:11434/v1',
+      LOCAL_LLM_FALLBACK_MODEL: 'gpt-oss:20b',
+      LOCAL_LLM_REASONING_EFFORT: 'low',
+    })).status).toBe(200)
+
+    const bad = await put({ LOCAL_LLM_URL: 'https://api.openai.com/v1', LOCAL_LLM_REASONING_EFFORT: 'ultra' })
+    expect(bad.status).toBe(422)
+    const { error } = await bad.json()
+    expect(Object.keys(error.fields).sort()).toEqual(['LOCAL_LLM_REASONING_EFFORT', 'LOCAL_LLM_URL'])
+
+    // Probe rejects non-LAN URLs (SSRF protection)
+    const badProbe = await app.request('/api/config/llm-models', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ baseUrl: 'https://api.openai.com/v1' }),
+    })
+    expect(badProbe.status).toBe(422)
+
+    // Probe returns sorted models for LAN endpoint
+    __setLocalLlmFetch(vi.fn(async () => new Response(JSON.stringify({ data: [{ id: 'glimmer_1_5' }] }), {
+      status: 200, headers: { 'Content-Type': 'application/json' },
+    })) as typeof fetch)
+    const okProbe = await app.request('/api/config/llm-models', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ baseUrl: 'http://127.0.0.1:8000/v1' }),
+    })
+    expect(okProbe.status).toBe(200)
+    expect(await okProbe.json()).toEqual({ models: ['glimmer_1_5'] })
   })
 
   it('CF2: reports only the settings that actually changed', async () => {

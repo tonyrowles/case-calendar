@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { ConfigSaveError, getConfig, getUpdateStatus, saveConfig, type AppConfig, type ConfigKey } from '@/client/lib/api.js'
+import { ConfigSaveError, getConfig, getUpdateStatus, probeLocalLlmModels, saveConfig, type AppConfig, type ConfigKey } from '@/client/lib/api.js'
 import { Button } from '@/client/components/ui/button.js'
 import { Input } from '@/client/components/ui/input.js'
 import { Switch } from '@/client/components/ui/switch.js'
@@ -255,6 +255,356 @@ function UpdatesCard({ cfg }: { cfg: AppConfig }) {
   )
 }
 
+interface ProbeState {
+  busy: boolean
+  models: string[]
+  message: string | null
+  error: boolean
+}
+
+const EMPTY_PROBE: ProbeState = { busy: false, models: [], message: null, error: false }
+
+function AiProviderCard({ cfg }: { cfg: AppConfig }) {
+  const save = useSave()
+  const { ai } = cfg.status
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState<Values>({})
+  const [errors, setErrors] = useState<Partial<Record<ConfigKey, string>>>({})
+  const [message, setMessage] = useState<string | null>(null)
+  const [primaryProbe, setPrimaryProbe] = useState<ProbeState>(EMPTY_PROBE)
+  const [fallbackProbe, setFallbackProbe] = useState<ProbeState>(EMPTY_PROBE)
+
+  const collapsible = ai.configured
+  const open = !collapsible || editing
+  const dirty = Object.keys(draft).length > 0
+
+  const current = (k: ConfigKey, isSecret = false) => draft[k] ?? (isSecret ? '' : cfg.fields[k]?.value ?? '')
+  const set = (k: ConfigKey, v: string) => setDraft(d => ({ ...d, [k]: v }))
+
+  const effectiveMode = (current('LLM_PROVIDER') || ai.provider || 'local') as 'local' | 'local-only' | 'openai' | 'anthropic'
+  const showLocal = effectiveMode === 'local' || effectiveMode === 'local-only'
+  const showCloudKeys = effectiveMode !== 'local-only'
+  const defaults = ai.local
+
+  const submit = (values: Values) => {
+    setMessage(null)
+    save.mutate(values, {
+      onSuccess: () => { setDraft({}); setErrors({}); setMessage('Saved.') },
+      onError: err => {
+        setErrors(err instanceof ConfigSaveError ? err.fields : {})
+        setMessage(err.message)
+      },
+    })
+  }
+
+  const probe = async (baseUrl: string, setProbe: (next: ProbeState) => void) => {
+    const target = baseUrl.trim()
+    if (!target || target.toLowerCase() === 'none' || target.toLowerCase() === 'off') {
+      setProbe({ busy: false, models: [], message: 'Endpoint is disabled.', error: true })
+      return
+    }
+    setProbe({ busy: true, models: [], message: 'Checking…', error: false })
+    try {
+      const { models } = await probeLocalLlmModels(target)
+      setProbe({
+        busy: false,
+        models,
+        message: models.length > 0
+          ? `Online (${models.length} ${models.length === 1 ? 'model' : 'models'}: ${models.slice(0, 3).join(', ')}${models.length > 3 ? ', …' : ''})`
+          : 'Online (no models loaded)',
+        error: false,
+      })
+    } catch (err) {
+      setProbe({
+        busy: false,
+        models: [],
+        message: `Unreachable: ${err instanceof Error ? err.message : String(err)}`,
+        error: true,
+      })
+    }
+  }
+
+  const cloudLabel = ai.cloudFallback === 'openai' ? 'OpenAI' : ai.cloudFallback === 'anthropic' ? 'Anthropic' : null
+  const statusNode = !ai.configured
+    ? <StatusLine tone="off">Not set up: add an API key or local endpoint to turn on AI features.</StatusLine>
+    : ai.provider === 'local'
+      ? <StatusLine tone="ok">Using local LLM (WSL → LAN Ollama{cloudLabel ? ` → ${cloudLabel} fallback` : ''}).</StatusLine>
+      : ai.provider === 'local-only'
+        ? <StatusLine tone="ok">Using local LLM only (WSL → LAN Ollama).</StatusLine>
+        : <StatusLine tone="ok">Using {ai.provider === 'openai' ? 'OpenAI' : 'Anthropic'}.</StatusLine>
+
+  const renderSecret = (key: ConfigKey, label: string, placeholder: string, help: React.ReactNode) => {
+    const id = `setup-${key}`
+    const err = errors[key]
+    const isSet = cfg.fields[key]?.set
+    return (
+      <div key={key} className="space-y-1">
+        <label htmlFor={id} className="text-sm font-medium">{label}<SourceNote cfg={cfg} k={key} /></label>
+        <div className="flex items-center gap-2">
+          <Input
+            id={id}
+            type="password"
+            autoComplete="off"
+            spellCheck={false}
+            value={current(key, true)}
+            placeholder={isSet ? 'Saved (type to replace)' : placeholder}
+            onChange={e => set(key, e.target.value)}
+            aria-invalid={err ? true : undefined}
+          />
+          {isSet && draft[key] === undefined && (
+            <Button type="button" variant="ghost" size="sm" onClick={() => submit({ [key]: '' })} disabled={save.isPending}>
+              Remove
+            </Button>
+          )}
+        </div>
+        {err && <p className="text-xs text-destructive">{err}</p>}
+        {help && !err && <p className="text-xs text-muted-foreground">{help}</p>}
+      </div>
+    )
+  }
+
+  const anthropicInBasic = effectiveMode === 'anthropic' || !!cfg.fields.ANTHROPIC_API_KEY?.set
+  const primaryEffectiveUrl = current('LOCAL_LLM_URL') || defaults?.primaryUrl || ''
+  const fallbackEffectiveUrl = current('LOCAL_LLM_FALLBACK_URL') || defaults?.fallbackUrl || ''
+
+  return (
+    <div className="rounded-lg border bg-card p-4 space-y-3" data-testid="setup-card-ai-provider">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h4 className="font-semibold">AI provider</h4>
+          {(!ai.configured || editing) && (
+            <p className="text-sm text-muted-foreground mt-0.5">
+              Reads deadlines from typed text (Ctrl+K), pasted orders and emailed orders. Defaults to local WSL (Muse Glimmer) with LAN Ollama (gpt-oss) fallback.
+            </p>
+          )}
+        </div>
+        {collapsible && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-expanded={open}
+            aria-label={`${open ? 'Done editing' : 'Edit'} AI provider`}
+            onClick={() => { setEditing(e => !e); setDraft({}); setErrors({}); setMessage(null) }}
+          >
+            {open ? 'Done' : 'Edit'}
+          </Button>
+        )}
+      </div>
+      {statusNode}
+      {!open && message && <p role="status" className="text-xs text-muted-foreground">{message}</p>}
+
+      {open && (
+        <div className="space-y-3">
+          <div className="space-y-1">
+            <label htmlFor="setup-LLM_PROVIDER" className="text-sm font-medium">
+              Provider<SourceNote cfg={cfg} k="LLM_PROVIDER" />
+            </label>
+            <select
+              id="setup-LLM_PROVIDER"
+              className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
+              value={current('LLM_PROVIDER')}
+              onChange={e => set('LLM_PROVIDER', e.target.value)}
+            >
+              <option value="">Local first (WSL → LAN Ollama → optional Cloud)</option>
+              <option value="local-only">Local only (WSL → LAN Ollama, never Cloud)</option>
+              <option value="openai">OpenAI (cloud only)</option>
+              <option value="anthropic">Anthropic (cloud only)</option>
+            </select>
+            {errors.LLM_PROVIDER && <p className="text-xs text-destructive">{errors.LLM_PROVIDER}</p>}
+          </div>
+
+          {showLocal && (
+            <>
+              <div className="border-t pt-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-medium">Primary endpoint (WSL / local)</span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={primaryProbe.busy || !primaryEffectiveUrl}
+                    onClick={() => void probe(primaryEffectiveUrl, setPrimaryProbe)}
+                  >
+                    {primaryProbe.busy ? 'Checking…' : 'Test & list models'}
+                  </Button>
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="setup-LOCAL_LLM_URL" className="text-xs text-muted-foreground">
+                    Primary LLM URL<SourceNote cfg={cfg} k="LOCAL_LLM_URL" />
+                  </label>
+                  <Input
+                    id="setup-LOCAL_LLM_URL"
+                    type="text"
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={current('LOCAL_LLM_URL')}
+                    placeholder={defaults?.primaryUrl}
+                    onChange={e => set('LOCAL_LLM_URL', e.target.value)}
+                    aria-invalid={errors.LOCAL_LLM_URL ? true : undefined}
+                  />
+                  {errors.LOCAL_LLM_URL && <p className="text-xs text-destructive">{errors.LOCAL_LLM_URL}</p>}
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="setup-LOCAL_LLM_MODEL" className="text-xs text-muted-foreground">
+                    Primary LLM model<SourceNote cfg={cfg} k="LOCAL_LLM_MODEL" />
+                  </label>
+                  <Input
+                    id="setup-LOCAL_LLM_MODEL"
+                    type="text"
+                    list="primary-llm-models"
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={current('LOCAL_LLM_MODEL')}
+                    placeholder={defaults?.primaryModel ? `${defaults.primaryModel} (detects loaded model)` : 'auto'}
+                    onChange={e => set('LOCAL_LLM_MODEL', e.target.value)}
+                  />
+                  <datalist id="primary-llm-models">
+                    <option value="auto" />
+                    {primaryProbe.models.map(m => <option key={m} value={m} />)}
+                  </datalist>
+                </div>
+                {primaryProbe.message && (
+                  <p className={cn('text-xs', primaryProbe.error ? 'text-destructive' : 'text-green-700 dark:text-green-400')}>
+                    {primaryProbe.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="border-t pt-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-medium">Fallback endpoint (LAN Ollama)</span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={fallbackProbe.busy || !fallbackEffectiveUrl}
+                    onClick={() => void probe(fallbackEffectiveUrl, setFallbackProbe)}
+                  >
+                    {fallbackProbe.busy ? 'Checking…' : 'Test & list models'}
+                  </Button>
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="setup-LOCAL_LLM_FALLBACK_URL" className="text-xs text-muted-foreground">
+                    Fallback LLM URL<SourceNote cfg={cfg} k="LOCAL_LLM_FALLBACK_URL" />
+                  </label>
+                  <Input
+                    id="setup-LOCAL_LLM_FALLBACK_URL"
+                    type="text"
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={current('LOCAL_LLM_FALLBACK_URL')}
+                    placeholder={defaults?.fallbackUrl}
+                    onChange={e => set('LOCAL_LLM_FALLBACK_URL', e.target.value)}
+                    aria-invalid={errors.LOCAL_LLM_FALLBACK_URL ? true : undefined}
+                  />
+                  {errors.LOCAL_LLM_FALLBACK_URL
+                    ? <p className="text-xs text-destructive">{errors.LOCAL_LLM_FALLBACK_URL}</p>
+                    : <p className="text-xs text-muted-foreground">Used automatically if WSL is unreachable. Set to &ldquo;none&rdquo; to disable.</p>}
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="setup-LOCAL_LLM_FALLBACK_MODEL" className="text-xs text-muted-foreground">
+                    Fallback LLM model<SourceNote cfg={cfg} k="LOCAL_LLM_FALLBACK_MODEL" />
+                  </label>
+                  <Input
+                    id="setup-LOCAL_LLM_FALLBACK_MODEL"
+                    type="text"
+                    list="fallback-llm-models"
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={current('LOCAL_LLM_FALLBACK_MODEL')}
+                    placeholder={defaults?.fallbackModel || 'gpt-oss:20b'}
+                    onChange={e => set('LOCAL_LLM_FALLBACK_MODEL', e.target.value)}
+                  />
+                  <datalist id="fallback-llm-models">
+                    {fallbackProbe.models.map(m => <option key={m} value={m} />)}
+                  </datalist>
+                </div>
+                {fallbackProbe.message && (
+                  <p className={cn('text-xs', fallbackProbe.error ? 'text-destructive' : 'text-green-700 dark:text-green-400')}>
+                    {fallbackProbe.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="border-t pt-3 space-y-1">
+                <label htmlFor="setup-LOCAL_LLM_REASONING_EFFORT" className="text-sm font-medium">
+                  Reasoning effort<SourceNote cfg={cfg} k="LOCAL_LLM_REASONING_EFFORT" />
+                </label>
+                <select
+                  id="setup-LOCAL_LLM_REASONING_EFFORT"
+                  className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
+                  value={current('LOCAL_LLM_REASONING_EFFORT')}
+                  onChange={e => set('LOCAL_LLM_REASONING_EFFORT', e.target.value)}
+                >
+                  <option value="">Low (fast — default)</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                  <option value="none">Off (omit reasoning_effort)</option>
+                </select>
+                {errors.LOCAL_LLM_REASONING_EFFORT && <p className="text-xs text-destructive">{errors.LOCAL_LLM_REASONING_EFFORT}</p>}
+              </div>
+            </>
+          )}
+
+          {showCloudKeys && (
+            <>
+              <div className={showLocal ? 'border-t pt-3 space-y-3' : 'space-y-3'}>
+                {renderSecret(
+                  'OPENAI_API_KEY',
+                  'OpenAI API key',
+                  'sk-…',
+                  <>Optional cloud {showLocal ? 'fallback' : 'provider'}: create one at platform.openai.com → API keys (separate from a ChatGPT subscription).</>
+                )}
+                {anthropicInBasic && renderSecret(
+                  'ANTHROPIC_API_KEY',
+                  'Anthropic API key',
+                  'sk-ant-…',
+                  'Optional alternative to OpenAI: console.anthropic.com → API keys.'
+                )}
+              </div>
+
+              <details className="text-sm">
+                <summary className="cursor-pointer text-muted-foreground">Advanced</summary>
+                <div className="space-y-3 mt-3">
+                  {!anthropicInBasic && renderSecret(
+                    'ANTHROPIC_API_KEY',
+                    'Anthropic API key',
+                    'sk-ant-…',
+                    'Optional alternative to OpenAI: console.anthropic.com → API keys.'
+                  )}
+                  <div className="space-y-1">
+                    <label htmlFor="setup-OPENAI_MODEL" className="text-sm font-medium">
+                      OpenAI model<SourceNote cfg={cfg} k="OPENAI_MODEL" />
+                    </label>
+                    <Input
+                      id="setup-OPENAI_MODEL"
+                      type="text"
+                      autoComplete="off"
+                      spellCheck={false}
+                      value={current('OPENAI_MODEL')}
+                      placeholder="gpt-5.6"
+                      onChange={e => set('OPENAI_MODEL', e.target.value)}
+                    />
+                  </div>
+                </div>
+              </details>
+            </>
+          )}
+
+          <div className="flex items-center gap-3">
+            <Button type="button" size="sm" disabled={!dirty || save.isPending} onClick={() => submit(draft)}>
+              {save.isPending ? 'Saving…' : 'Save'}
+            </Button>
+            {dirty && <Button type="button" variant="ghost" size="sm" onClick={() => { setDraft({}); setErrors({}) }}>Cancel</Button>}
+            {message && <span role="status" className={cn('text-xs', Object.keys(errors).length || save.isError ? 'text-destructive' : 'text-muted-foreground')}>{message}</span>}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 /** Settings > Setup: everything that used to need .env.local. Changes apply immediately. */
 export function SetupSettings(): React.JSX.Element {
   const configQuery = useQuery({ queryKey: ['config'], queryFn: getConfig })
@@ -271,25 +621,7 @@ export function SetupSettings(): React.JSX.Element {
     <div className="space-y-3">
       <TimeZoneCard cfg={cfg} />
 
-      <SetupCard
-        title="AI provider"
-        intro="Reads deadlines from typed text (Ctrl+K), pasted orders and emailed orders. Keys are kept on this computer."
-        cfg={cfg}
-        status={status.ai.configured
-          ? <StatusLine tone="ok">Using {status.ai.provider === 'openai' ? 'OpenAI' : 'Anthropic'}.</StatusLine>
-          : <StatusLine tone="off">Not set up: add an API key to turn on AI features.</StatusLine>}
-        configured={status.ai.configured}
-        fields={[
-          { key: 'OPENAI_API_KEY', label: 'OpenAI API key', kind: 'secret', placeholder: 'sk-…', help: <>Create one at platform.openai.com → API keys (separate from a ChatGPT subscription).</> },
-          { key: 'ANTHROPIC_API_KEY', label: 'Anthropic API key', kind: 'secret', advanced: !cfg.fields.ANTHROPIC_API_KEY.set, placeholder: 'sk-ant-…', help: 'Optional alternative to OpenAI: console.anthropic.com → API keys.' },
-          { key: 'LLM_PROVIDER', label: 'Provider', kind: 'select', advanced: true, options: [
-            { value: '', label: 'Automatic (OpenAI when its key is set)' },
-            { value: 'openai', label: 'OpenAI' },
-            { value: 'anthropic', label: 'Anthropic' },
-          ] },
-          { key: 'OPENAI_MODEL', label: 'OpenAI model', advanced: true, placeholder: 'gpt-5.6' },
-        ]}
-      />
+      <AiProviderCard cfg={cfg} />
 
       <SetupCard
         title="Email account"

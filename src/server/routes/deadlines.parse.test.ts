@@ -22,6 +22,12 @@ vi.mock('../lib/nl-parser.js', () => ({
       this.name = 'ParserTimeoutError'
     }
   },
+  ParserUnreachableError: class ParserUnreachableError extends Error {
+    constructor(message: string) {
+      super(message)
+      this.name = 'ParserUnreachableError'
+    }
+  },
 }))
 
 import { app } from '../index.js'
@@ -170,8 +176,9 @@ describe('NL-02: POST /api/deadlines/parse', () => {
     expect(body.error.code).toBe('parser_timeout')
   })
 
-  // 11-02-08: ANTHROPIC_API_KEY unset → 503 parser_unconfigured; parseDeadline NOT called
-  it('11-02-08: 503 parser_unconfigured — parseDeadline not called when API key is unset', async () => {
+  // 11-02-08: cloud provider with API key unset → 503 parser_unconfigured; parseDeadline NOT called
+  it('11-02-08: 503 parser_unconfigured — parseDeadline not called when cloud API key is unset', async () => {
+    vi.stubEnv('LLM_PROVIDER', 'anthropic')
     vi.stubEnv('ANTHROPIC_API_KEY', '')  // override the beforeEach stub
     const res = await postParse({ text: 'Smith deposition June 15' })
     expect(res.status).toBe(503)
@@ -179,6 +186,17 @@ describe('NL-02: POST /api/deadlines/parse', () => {
     expect(body.error.code).toBe('parser_unconfigured')
     // Critical: parseDeadline must NOT be called in this path
     expect((nlParser.parseDeadline as ParseDeadlineMock).mock.calls.length).toBe(0)
+  })
+
+  it('11-02-08b: 503 parser_unreachable — parseDeadline throws ParserUnreachableError when local/LAN LLM is down', async () => {
+    ;(nlParser.parseDeadline as ParseDeadlineMock).mockRejectedValue(
+      new nlParser.ParserUnreachableError('Could not reach local or LAN LLM.')
+    )
+    const res = await postParse({ text: 'Smith deposition June 15' })
+    expect(res.status).toBe(503)
+    const body = await res.json() as { error: { code: string; message: string } }
+    expect(body.error.code).toBe('parser_unreachable')
+    expect(body.error.message).toContain('Could not reach')
   })
 
   // 11-02-09: missing text field → 422 validation_failed

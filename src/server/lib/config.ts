@@ -11,21 +11,29 @@
  */
 import { getSetting, setSetting } from '../queries.js'
 import { sqlite } from '../db.js'
+import { isDisabledEndpointValue, isLocalReasoningEffort, validateLanBaseUrl } from './local-llm.js'
 
 export type ConfigKey =
   | 'TZ'
-  | 'LLM_PROVIDER' | 'OPENAI_API_KEY' | 'OPENAI_MODEL' | 'ANTHROPIC_API_KEY'
+  | 'LLM_PROVIDER'
+  | 'LOCAL_LLM_URL' | 'LOCAL_LLM_MODEL' | 'LOCAL_LLM_FALLBACK_URL' | 'LOCAL_LLM_FALLBACK_MODEL' | 'LOCAL_LLM_REASONING_EFFORT'
+  | 'OPENAI_API_KEY' | 'OPENAI_MODEL' | 'ANTHROPIC_API_KEY'
   | 'SMTP_USER' | 'SMTP_PASS' | 'SMTP_HOST' | 'SMTP_PORT' | 'IMAP_HOST' | 'IMAP_PORT'
   | 'EMAIL_DIGEST_ENABLED' | 'SMTP_TO' | 'SMTP_FROM'
   | 'EMAIL_IMPORT_ENABLED' | 'EMAIL_IMPORT_ADDRESS' | 'EMAIL_IMPORT_ALLOWED_SENDERS'
   | 'WALLPAPER_ENABLED'
   | 'UPDATE_GITHUB_TOKEN'
 
-type Kind = 'text' | 'secret' | 'bool' | 'port' | 'timezone' | 'provider' | 'email' | 'emails'
+type Kind = 'text' | 'secret' | 'bool' | 'port' | 'timezone' | 'provider' | 'lan-url' | 'reasoning-effort' | 'email' | 'emails'
 
 export const CONFIG_FIELDS: Record<ConfigKey, { kind: Kind }> = {
   TZ: { kind: 'timezone' },
   LLM_PROVIDER: { kind: 'provider' },
+  LOCAL_LLM_URL: { kind: 'lan-url' },
+  LOCAL_LLM_MODEL: { kind: 'text' },
+  LOCAL_LLM_FALLBACK_URL: { kind: 'lan-url' },
+  LOCAL_LLM_FALLBACK_MODEL: { kind: 'text' },
+  LOCAL_LLM_REASONING_EFFORT: { kind: 'reasoning-effort' },
   OPENAI_API_KEY: { kind: 'secret' },
   OPENAI_MODEL: { kind: 'text' },
   ANTHROPIC_API_KEY: { kind: 'secret' },
@@ -79,7 +87,22 @@ export function validateConfigValue(key: ConfigKey, raw: string): string | null 
     case 'bool': return v === 'true' || v === 'false' ? null : 'Must be true or false.'
     case 'port': return /^\d{1,5}$/.test(v) && Number(v) > 0 && Number(v) < 65536 ? null : 'Must be a port number (1-65535).'
     case 'timezone': return isValidTimeZone(v) ? null : 'Unknown time zone.'
-    case 'provider': return v === 'openai' || v === 'anthropic' ? null : 'Must be openai or anthropic.'
+    case 'provider': {
+      const lower = v.toLowerCase()
+      return lower === 'local' || lower === 'local-only' || lower === 'openai' || lower === 'anthropic'
+        ? null
+        : 'Must be local, local-only, openai, or anthropic.'
+    }
+    case 'lan-url': {
+      if (isDisabledEndpointValue(v)) return null
+      try {
+        validateLanBaseUrl(v)
+        return null
+      } catch (err) {
+        return err instanceof Error ? err.message : 'Invalid local/LAN URL.'
+      }
+    }
+    case 'reasoning-effort': return isLocalReasoningEffort(v.toLowerCase()) ? null : 'Must be low, medium, high, or none.'
     case 'email': return EMAIL_RE.test(v) ? null : 'Not a valid email address.'
     case 'emails': return v.split(',').map(s => s.trim()).filter(Boolean).every(s => EMAIL_RE.test(s)) ? null : 'Use email addresses separated by commas.'
     default: return null
@@ -90,7 +113,8 @@ export function validateConfigValue(key: ConfigKey, raw: string): string | null 
 function normalize(key: ConfigKey, raw: string): string {
   const v = raw.trim()
   if (key === 'SMTP_PASS') return v.replace(/\s+/g, '')
-  if (CONFIG_FIELDS[key].kind === 'email' || CONFIG_FIELDS[key].kind === 'emails') return v.toLowerCase()
+  const kind = CONFIG_FIELDS[key].kind
+  if (kind === 'email' || kind === 'emails' || kind === 'provider' || kind === 'reasoning-effort') return v.toLowerCase()
   return v
 }
 

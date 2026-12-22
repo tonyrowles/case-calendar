@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { app } from '../index.js'
 import { sqlite } from '../db.js'
 import { onMutation } from '../queries.js'
-import { __resetExtractModel, setExtractModel, type ExtractRequest, type RawExtraction } from '../lib/deadline-extractor.js'
+import { __resetExtractModel, ExtractorUnavailableError, setExtractModel, type ExtractRequest, type RawExtraction } from '../lib/deadline-extractor.js'
 
 const item = (over: Partial<RawExtraction>): RawExtraction => ({
   date: '2026-11-02', caseLabel: '', typeName: 'Filing', title: 'Opposition Due', notes: '',
@@ -16,8 +16,10 @@ function post(url: string, body: unknown) {
 
 describe('/api/deadlines/extract + /bulk', () => {
   let savedKey: string | undefined
+  let savedProvider: string | undefined
   beforeEach(() => {
     savedKey = process.env.ANTHROPIC_API_KEY
+    savedProvider = process.env.LLM_PROVIDER
     process.env.ANTHROPIC_API_KEY = 'test-key'
     sqlite.exec('DELETE FROM deadlines; DELETE FROM deadline_types')
     const t = sqlite.prepare('INSERT INTO deadline_types (id, name, color) VALUES (?, ?, ?)')
@@ -28,6 +30,8 @@ describe('/api/deadlines/extract + /bulk', () => {
     __resetExtractModel()
     if (savedKey === undefined) delete process.env.ANTHROPIC_API_KEY
     else process.env.ANTHROPIC_API_KEY = savedKey
+    if (savedProvider === undefined) delete process.env.LLM_PROVIDER
+    else process.env.LLM_PROVIDER = savedProvider
   })
 
   it('IM1: returns proposals: types resolved, case names snapped to existing cases, sorted by date; nothing saved', async () => {
@@ -66,7 +70,8 @@ describe('/api/deadlines/extract + /bulk', () => {
     expect(proposals).toHaveLength(1)
   })
 
-  it('IM4: 503 when no API key; 422 for empty/oversized text; model failures are 422 with a message', async () => {
+  it('IM4: 503 when cloud provider has no API key or local LLM is unreachable; 422 for empty/oversized text; model failures are 422', async () => {
+    process.env.LLM_PROVIDER = 'anthropic'
     delete process.env.ANTHROPIC_API_KEY
     expect((await post('/api/deadlines/extract', { text: 'x' })).status).toBe(503)
     process.env.ANTHROPIC_API_KEY = 'test-key'
@@ -76,6 +81,10 @@ describe('/api/deadlines/extract + /bulk', () => {
     const res = await post('/api/deadlines/extract', { text: 'x' })
     expect(res.status).toBe(422)
     expect((await res.json()).error.code).toBe('extract_failed')
+    setExtractModel(async () => { throw new ExtractorUnavailableError('WSL and LAN unreachable') })
+    const res2 = await post('/api/deadlines/extract', { text: 'x' })
+    expect(res2.status).toBe(503)
+    expect((await res2.json()).error.code).toBe('extract_unreachable')
   })
 
   it('IM5: bulk saves all rows in one go and wakes the wallpaper once', async () => {

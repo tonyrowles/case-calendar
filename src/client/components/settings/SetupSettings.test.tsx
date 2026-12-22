@@ -8,22 +8,47 @@ import type { AppConfig, ConfigKey, ConfigField } from '@/client/lib/api.js'
 vi.mock('@/client/lib/api.js', () => ({
   getConfig: vi.fn(),
   getUpdateStatus: vi.fn().mockResolvedValue({ installed: false, current: null, latest: null, available: false, usingToken: false, error: null }),
+  probeLocalLlmModels: vi.fn().mockResolvedValue({ models: ['glimmer_1_5'] }),
   saveConfig: vi.fn(),
   ConfigSaveError: class ConfigSaveError extends Error {
     constructor(message: string, readonly fields: Record<string, string>) { super(message) }
   },
 }))
-import { getConfig, getUpdateStatus, saveConfig, ConfigSaveError } from '@/client/lib/api.js'
+import { getConfig, getUpdateStatus, probeLocalLlmModels, saveConfig, ConfigSaveError } from '@/client/lib/api.js'
 import { SetupSettings } from './SetupSettings.js'
 
-const KEYS: ConfigKey[] = ['TZ', 'LLM_PROVIDER', 'OPENAI_API_KEY', 'OPENAI_MODEL', 'ANTHROPIC_API_KEY', 'SMTP_USER', 'SMTP_PASS', 'SMTP_HOST', 'SMTP_PORT', 'IMAP_HOST', 'IMAP_PORT', 'EMAIL_DIGEST_ENABLED', 'SMTP_TO', 'SMTP_FROM', 'EMAIL_IMPORT_ENABLED', 'EMAIL_IMPORT_ADDRESS', 'EMAIL_IMPORT_ALLOWED_SENDERS', 'WALLPAPER_ENABLED', 'UPDATE_GITHUB_TOKEN']
+const KEYS: ConfigKey[] = [
+  'TZ', 'LLM_PROVIDER',
+  'LOCAL_LLM_URL', 'LOCAL_LLM_MODEL', 'LOCAL_LLM_FALLBACK_URL', 'LOCAL_LLM_FALLBACK_MODEL', 'LOCAL_LLM_REASONING_EFFORT',
+  'OPENAI_API_KEY', 'OPENAI_MODEL', 'ANTHROPIC_API_KEY',
+  'SMTP_USER', 'SMTP_PASS', 'SMTP_HOST', 'SMTP_PORT', 'IMAP_HOST', 'IMAP_PORT',
+  'EMAIL_DIGEST_ENABLED', 'SMTP_TO', 'SMTP_FROM',
+  'EMAIL_IMPORT_ENABLED', 'EMAIL_IMPORT_ADDRESS', 'EMAIL_IMPORT_ALLOWED_SENDERS',
+  'WALLPAPER_ENABLED', 'UPDATE_GITHUB_TOKEN',
+]
 
 function config(over: Partial<Record<ConfigKey, Partial<ConfigField>>> = {}): AppConfig {
   const fields = Object.fromEntries(KEYS.map(k => [k, { value: '', set: false, source: 'unset', ...over[k] }])) as AppConfig['fields']
   return {
     fields,
     defaultTimeZone: 'America/Los_Angeles',
-    status: { ai: { provider: 'openai', configured: false }, digest: { state: 'off', message: null }, emailImport: { enabled: false, lastCheck: null }, wallpaper: { running: false } },
+    status: {
+      ai: {
+        provider: 'openai',
+        configured: false,
+        cloudFallback: null,
+        local: {
+          primaryUrl: 'http://127.0.0.1:8000/v1',
+          primaryModel: 'auto',
+          fallbackUrl: 'http://192.168.1.100:11434/v1',
+          fallbackModel: 'gpt-oss:20b',
+          reasoningEffort: 'low',
+        },
+      },
+      digest: { state: 'off', message: null },
+      emailImport: { enabled: false, lastCheck: null },
+      wallpaper: { running: false },
+    },
   }
 }
 
@@ -107,6 +132,21 @@ describe('SetupSettings', () => {
     renderSetup(config({ ANTHROPIC_API_KEY: { value: null, set: true, source: 'app' } }))
     const card2 = await screen.findByTestId('setup-card-ai-provider')
     expect(within(card2).getByLabelText('Anthropic API key').closest('details')).toBeNull()
+  })
+
+  it('shows local WSL primary + LAN Ollama fallback settings and probes models', async () => {
+    const cfg = config()
+    cfg.status.ai = { ...cfg.status.ai, provider: 'local', configured: true }
+    renderSetup(cfg)
+    const card = await screen.findByTestId('setup-card-ai-provider')
+    expect(within(card).getByText('Using local LLM (WSL → LAN Ollama).')).toBeTruthy()
+    fireEvent.click(within(card).getByRole('button', { name: 'Edit AI provider' }))
+    expect((within(card).getByLabelText('Primary LLM URL') as HTMLInputElement).placeholder).toBe('http://127.0.0.1:8000/v1')
+    expect((within(card).getByLabelText('Fallback LLM URL') as HTMLInputElement).placeholder).toBe('http://192.168.1.100:11434/v1')
+    const testBtns = within(card).getAllByRole('button', { name: 'Test & list models' })
+    fireEvent.click(testBtns[0])
+    await waitFor(() => expect(probeLocalLlmModels).toHaveBeenCalledWith('http://127.0.0.1:8000/v1'))
+    expect(await within(card).findByText(/Online \(1 model: glimmer_1_5\)/)).toBeTruthy()
   })
 
   it('the GitHub token shows only when the update check needs it', async () => {

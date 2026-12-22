@@ -366,7 +366,9 @@ export async function getDisplays(refresh = false): Promise<DisplaysInfo> {
 }
 
 export type ConfigKey =
-  | 'TZ' | 'LLM_PROVIDER' | 'OPENAI_API_KEY' | 'OPENAI_MODEL' | 'ANTHROPIC_API_KEY'
+  | 'TZ' | 'LLM_PROVIDER'
+  | 'LOCAL_LLM_URL' | 'LOCAL_LLM_MODEL' | 'LOCAL_LLM_FALLBACK_URL' | 'LOCAL_LLM_FALLBACK_MODEL' | 'LOCAL_LLM_REASONING_EFFORT'
+  | 'OPENAI_API_KEY' | 'OPENAI_MODEL' | 'ANTHROPIC_API_KEY'
   | 'SMTP_USER' | 'SMTP_PASS' | 'SMTP_HOST' | 'SMTP_PORT' | 'IMAP_HOST' | 'IMAP_PORT'
   | 'EMAIL_DIGEST_ENABLED' | 'SMTP_TO' | 'SMTP_FROM'
   | 'EMAIL_IMPORT_ENABLED' | 'EMAIL_IMPORT_ADDRESS' | 'EMAIL_IMPORT_ALLOWED_SENDERS'
@@ -375,11 +377,23 @@ export type ConfigKey =
 
 /** value is null for secrets (only `set` is reported). source: saved here, from .env.local, or not set. */
 export interface ConfigField { value: string | null; set: boolean; source: 'app' | 'env' | 'unset' }
+export interface LocalLlmDefaults {
+  primaryUrl: string
+  primaryModel: string
+  fallbackUrl: string
+  fallbackModel: string
+  reasoningEffort: 'low' | 'medium' | 'high' | 'none'
+}
 export interface AppConfig {
   fields: Record<ConfigKey, ConfigField>
   defaultTimeZone: string
   status: {
-    ai: { provider: 'openai' | 'anthropic'; configured: boolean }
+    ai: {
+      provider: 'local' | 'local-only' | 'openai' | 'anthropic'
+      configured: boolean
+      cloudFallback?: 'openai' | 'anthropic' | null
+      local?: LocalLlmDefaults
+    }
     digest: { state: 'off' | 'on' | 'error'; message: string | null }
     emailImport: { enabled: boolean; lastCheck: { at: string; ok: boolean; error: string | null } | null }
     wallpaper: { running: boolean }
@@ -407,6 +421,20 @@ export async function saveConfig(values: Partial<Record<ConfigKey, string>>): Pr
   if (!res.ok) {
     const body = await res.json().catch(() => null)
     throw new ConfigSaveError(body?.error?.message ?? 'Could not save. Try again.', body?.error?.fields ?? {})
+  }
+  return res.json()
+}
+
+/** POST /api/config/llm-models: probe a local/LAN OpenAI-compatible /v1/models endpoint. */
+export async function probeLocalLlmModels(baseUrl: string): Promise<{ models: string[] }> {
+  const res = await fetch('/api/config/llm-models', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ baseUrl }),
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => null)
+    throw new Error(body?.error?.message ?? 'Could not reach endpoint.')
   }
   return res.json()
 }

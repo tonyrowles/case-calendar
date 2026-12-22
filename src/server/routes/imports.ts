@@ -3,7 +3,7 @@ import { zValidator } from '@hono/zod-validator'
 import { bulkCreateSchema, extractRequestSchema } from '../../shared/schemas/imports.js'
 import { toISODateString } from '../../shared/lib/date.js'
 import { createDeadlines, getAllDeadlineTypes, listDistinctCaseLabels } from '../queries.js'
-import { ExtractorFailedError, ExtractorUnconfiguredError, extractDeadlines } from '../lib/deadline-extractor.js'
+import { ExtractorFailedError, ExtractorUnavailableError, ExtractorUnconfiguredError, extractDeadlines } from '../lib/deadline-extractor.js'
 import { toProposals } from '../lib/proposals.js'
 import { LLM_UNCONFIGURED_MESSAGE, llmConfigured } from '../lib/llm.js'
 import { type AppVariables } from '../middleware/user-context.js'
@@ -39,6 +39,9 @@ importsRouter.post(
       return c.json({ proposals: toProposals(raw, types, knownCases, caseLabel ?? null) })
     } catch (err) {
       if (err instanceof ExtractorUnconfiguredError) return c.json(unconfigured, 503)
+      if (err instanceof ExtractorUnavailableError) {
+        return c.json({ error: { code: 'extract_unreachable', message: err.message } }, 503)
+      }
       if (err instanceof ExtractorFailedError) {
         return c.json({ error: { code: 'extract_failed', message: err.message } }, 422)
       }

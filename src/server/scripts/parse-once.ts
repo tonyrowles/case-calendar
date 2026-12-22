@@ -21,7 +21,7 @@ async function main(): Promise<void> {
   }
 
   if (!llmConfigured()) {
-    console.error('Set OPENAI_API_KEY (or ANTHROPIC_API_KEY) in .env.local. See docs/DEPLOYMENT.md#nl-quick-add-phase-11')
+    console.error('Configure a local LLM endpoint or set OPENAI_API_KEY / ANTHROPIC_API_KEY in .env.local. See docs/DEPLOYMENT.md#ai-provider')
     process.exit(1)
   }
 

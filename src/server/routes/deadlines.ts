@@ -6,7 +6,7 @@ import { createDeadline, getAllDeadlines, getAllDeadlineTypes, updateDeadline, d
 import { type AppVariables } from '../middleware/user-context.js'
 import { logger } from '../logger.js'
 import { registerIcsRoute } from './deadlines.ics.js'
-import { parseDeadline, ParserUnconfiguredError, ParserFailedError, ParserTimeoutError } from '../lib/nl-parser.js'
+import { parseDeadline, ParserUnconfiguredError, ParserUnreachableError, ParserFailedError, ParserTimeoutError } from '../lib/nl-parser.js'
 import { parseLocalDate, toISODateString } from '../../shared/lib/date.js'
 import { LLM_UNCONFIGURED_MESSAGE, llmConfigured } from '../lib/llm.js'
 
@@ -167,6 +167,13 @@ deadlinesRouter.post(
         logger.warn('nl-parse: ParserUnconfiguredError despite env-set guard')
         return c.json(
           { error: { code: 'parser_unconfigured', message: LLM_UNCONFIGURED_MESSAGE } },
+          503
+        )
+      }
+      if (ParserUnreachableError && err instanceof ParserUnreachableError) {
+        logger.warn({ err }, 'nl-parse: local/LAN LLM unreachable')
+        return c.json(
+          { error: { code: 'parser_unreachable', message: err.message } },
           503
         )
       }

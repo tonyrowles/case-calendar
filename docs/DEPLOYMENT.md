@@ -437,13 +437,14 @@ Prints parsed JSON. Useful for tuning `src/server/lib/nl-parser.ts`. **Cost trac
 
 ### AI provider
 
-Quick-add, Import and Email Import use one AI provider, chosen in `.env.local`:
+Quick-add, Import and Email Import use one AI provider, configured in **Settings > Setup** or `.env.local`:
 
-- **OpenAI** when `OPENAI_API_KEY` is set. Model: `OPENAI_MODEL` (default `gpt-5.6`). Requests use the Responses API with structured outputs and `store: false`.
-- **Anthropic** otherwise, with `ANTHROPIC_API_KEY` (quick-add `claude-sonnet-4-6`, Import `claude-opus-5-5`).
-- `LLM_PROVIDER=openai` or `LLM_PROVIDER=anthropic` forces one.
+- **Local first** (default, `LLM_PROVIDER=local`): tries WSL `muse-inference` (`LOCAL_LLM_URL=http://127.0.0.1:8000/v1`, `LOCAL_LLM_MODEL=auto` to detect the loaded Muse Glimmer model, 2s connect timeout) first, automatically falls back to LAN Ollama (`LOCAL_LLM_FALLBACK_URL=http://192.168.1.100:11434/v1`, `LOCAL_LLM_FALLBACK_MODEL=gpt-oss:20b`, 4s connect timeout) if WSL is unreachable, and optionally falls back to OpenAI or Anthropic if a cloud API key is configured.
+- **Local only** (`LLM_PROVIDER=local-only`): WSL -> LAN Ollama only; never falls back to cloud APIs.
+- **OpenAI** (`LLM_PROVIDER=openai`, requires `OPENAI_API_KEY`): cloud only. Model: `OPENAI_MODEL` (default `gpt-5.6`). Requests use the Responses API with structured outputs and `store: false`.
+- **Anthropic** (`LLM_PROVIDER=anthropic`, requires `ANTHROPIC_API_KEY`): cloud only (quick-add `claude-sonnet-4-6`, Import `claude-opus-5-5`).
 
-API keys are billed separately from ChatGPT or Claude subscriptions: create them at platform.openai.com or console.anthropic.com and fund API credit there. Import and Email Import log each call's token counts (`extract: OpenAI success` / `extract: model success`) in `logs\case-calendar.log`.
+Local/LAN endpoints are restricted to loopback and private LAN addresses (`127.0.0.1`, `localhost`, RFC 1918, Tailscale, `.local`/`.lan`) and support a **Test & list models** button in **Settings > Setup**. Cloud API keys are billed separately from ChatGPT or Claude subscriptions: create them at platform.openai.com or console.anthropic.com and fund API credit there. Import and Email Import log each call's model/token counts in `logs\case-calendar.log`.
 
 ### Import (paste an order)
 

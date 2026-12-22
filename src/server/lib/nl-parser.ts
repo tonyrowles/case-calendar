@@ -18,7 +18,8 @@ import Anthropic from '@anthropic-ai/sdk'
 import { logger } from '../logger.js'
 import { parseLocalDate } from '../../shared/lib/date.js'
 import { z } from 'zod'
-import { LlmCallError, llmProvider, openaiModel, openaiParse } from './llm.js'
+import { cloudFallbackProvider, LlmCallError, llmProvider, openaiModel, openaiParse } from './llm.js'
+import { LocalLlmUnavailableError, localLlmParse } from './local-llm.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Exported types
@@ -58,6 +59,13 @@ export class ParserTimeoutError extends Error {
   constructor(message: string) {
     super(message)
     this.name = 'ParserTimeoutError'
+  }
+}
+
+export class ParserUnreachableError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'ParserUnreachableError'
   }
 }
 
@@ -136,31 +144,18 @@ const QuickAddSchema = z.object({
   description: z.string().describe('Optional brief note; empty string if none'),
 })
 
-/** OpenAI path (LLM_PROVIDER / OPENAI_API_KEY, see lib/llm.ts). Same validation as the Claude path. */
-async function parseWithOpenAI(text: string, typeNames: string[], today: string): Promise<ParsedDeadline> {
-  if (!process.env.OPENAI_API_KEY) throw new ParserUnconfiguredError('OPENAI_API_KEY is not set')
-  let parsed: z.infer<typeof QuickAddSchema>
-  try {
-    parsed = await openaiParse({
-      model: openaiModel(),
-      instructions:
-        `Today is ${today}. Extract a single legal-deadline record from the user's input. ` +
-        'Use a date in the FUTURE unless the user clearly says past. ' +
-        'If month/day is ambiguous, prefer US conventions. ' +
-        'If no year given, infer the next occurrence (this year if upcoming, next year if past). ' +
-        `typeName must be the closest of: ${typeNames.join(', ')}.`,
-      input: text,
-      schema: QuickAddSchema,
-      schemaName: 'deadline',
-      effort: 'low',
-      maxOutputTokens: 2000,  // includes reasoning tokens
-      timeoutMs: 15_000,
-    }, 'nl-parse')
-  } catch (err) {
-    if (err instanceof LlmCallError && err.kind === 'timeout') throw new ParserTimeoutError(err.message)
-    throw new ParserFailedError(err instanceof Error ? err.message : 'Unknown error')
-  }
-  // T-11-01-HALLUCINATE: same defense-in-depth date validation as the Claude path (SAFE-03)
+function quickAddInstructions(typeNames: string[], today: string): string {
+  return (
+    `Today is ${today}. Extract a single legal-deadline record from the user's input. ` +
+    'Use a date in the FUTURE unless the user clearly says past. ' +
+    'If month/day is ambiguous, prefer US conventions. ' +
+    'If no year given, infer the next occurrence (this year if upcoming, next year if past). ' +
+    `typeName must be the closest of: ${typeNames.join(', ')}.`
+  )
+}
+
+function validateParsedDeadline(parsed: z.infer<typeof QuickAddSchema>): ParsedDeadline {
+  // T-11-01-HALLUCINATE: same defense-in-depth date validation across all providers (SAFE-03)
   if (!/^\d{4}-\d{2}-\d{2}$/.test(parsed.date) || parseLocalDate(parsed.date) === null) {
     throw new ParserFailedError('Parser returned invalid date format')
   }
@@ -172,14 +167,41 @@ async function parseWithOpenAI(text: string, typeNames: string[], today: string)
   }
 }
 
-export async function parseDeadline(
-  text: string,
-  typeNames: string[],
-  today: string  // YYYY-MM-DD, from toISODateString(new Date()) in route
-): Promise<ParsedDeadline> {
-  // Provider: OpenAI when selected (and no Claude test mock is injected)
-  if (anthropicImpl === null && llmProvider() === 'openai') return parseWithOpenAI(text, typeNames, today)
+/** Local/LAN OpenAI-compatible path (WSL primary -> LAN Ollama fallback). */
+async function parseWithLocal(text: string, typeNames: string[], today: string): Promise<ParsedDeadline> {
+  const parsed = await localLlmParse({
+    instructions: quickAddInstructions(typeNames, today),
+    input: text,
+    schema: QuickAddSchema,
+    schemaName: 'deadline',
+    timeoutMs: 60_000,
+  }, 'nl-parse')
+  return validateParsedDeadline(parsed)
+}
 
+/** OpenAI path (LLM_PROVIDER / OPENAI_API_KEY, see lib/llm.ts). Same validation as the Claude path. */
+async function parseWithOpenAI(text: string, typeNames: string[], today: string): Promise<ParsedDeadline> {
+  if (!process.env.OPENAI_API_KEY) throw new ParserUnconfiguredError('OPENAI_API_KEY is not set')
+  let parsed: z.infer<typeof QuickAddSchema>
+  try {
+    parsed = await openaiParse({
+      model: openaiModel(),
+      instructions: quickAddInstructions(typeNames, today),
+      input: text,
+      schema: QuickAddSchema,
+      schemaName: 'deadline',
+      effort: 'low',
+      maxOutputTokens: 2000,  // includes reasoning tokens
+      timeoutMs: 15_000,
+    }, 'nl-parse')
+  } catch (err) {
+    if (err instanceof LlmCallError && err.kind === 'timeout') throw new ParserTimeoutError(err.message)
+    throw new ParserFailedError(err instanceof Error ? err.message : 'Unknown error')
+  }
+  return validateParsedDeadline(parsed)
+}
+
+async function parseWithAnthropic(text: string, typeNames: string[], today: string): Promise<ParsedDeadline> {
   // Guard: if no mock is injected AND the env var is missing, fail fast before
   // buildRealImpl() tries to construct an Anthropic client with an undefined key.
   if (anthropicImpl === null && !process.env.ANTHROPIC_API_KEY) {
@@ -258,5 +280,39 @@ export async function parseDeadline(
     typeName: input.typeName,
     date: input.date,
     description,
+  }
+}
+
+export async function parseDeadline(
+  text: string,
+  typeNames: string[],
+  today: string  // YYYY-MM-DD, from toISODateString(new Date()) in route
+): Promise<ParsedDeadline> {
+  // Test DI seam: when an Anthropic mock is injected, exercise the Anthropic path directly
+  if (anthropicImpl !== null) return parseWithAnthropic(text, typeNames, today)
+
+  const provider = llmProvider()
+  if (provider === 'openai') return parseWithOpenAI(text, typeNames, today)
+  if (provider === 'anthropic') return parseWithAnthropic(text, typeNames, today)
+
+  // Local-first ('local') or local-only ('local-only'): WSL primary -> LAN Ollama fallback
+  try {
+    return await parseWithLocal(text, typeNames, today)
+  } catch (err) {
+    if (err instanceof LocalLlmUnavailableError) {
+      if (provider === 'local') {
+        const cloud = cloudFallbackProvider()
+        if (cloud === 'openai') {
+          logger.warn({ err: err.message }, 'nl-parse: local/LAN LLM unreachable; falling back to OpenAI')
+          return parseWithOpenAI(text, typeNames, today)
+        }
+        if (cloud === 'anthropic') {
+          logger.warn({ err: err.message }, 'nl-parse: local/LAN LLM unreachable; falling back to Anthropic')
+          return parseWithAnthropic(text, typeNames, today)
+        }
+      }
+      throw new ParserUnreachableError(err.message)
+    }
+    throw err
   }
 }

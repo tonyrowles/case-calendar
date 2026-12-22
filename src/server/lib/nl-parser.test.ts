@@ -211,6 +211,7 @@ describe('parseDeadline — error paths', () => {
   })
 
   it('11-01-10: throws ParserUnconfiguredError when no impl injected AND ANTHROPIC_API_KEY is empty', async () => {
+    vi.stubEnv('LLM_PROVIDER', 'anthropic')
     vi.stubEnv('ANTHROPIC_API_KEY', '')
     __resetAnthropicImpl()
 
@@ -226,6 +227,7 @@ describe('parseDeadline — error paths', () => {
 
     // Reset clears the injection
     __resetAnthropicImpl()
+    vi.stubEnv('LLM_PROVIDER', 'anthropic')
     vi.stubEnv('ANTHROPIC_API_KEY', '')
 
     // Now the call should fail with unconfigured error

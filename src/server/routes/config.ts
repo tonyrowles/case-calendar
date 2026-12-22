@@ -4,7 +4,16 @@ import { z } from 'zod'
 import { zValidator } from '@hono/zod-validator'
 import { CONFIG_KEYS, SYSTEM_TIME_ZONE, configView, isConfigKey, saveConfig, type ConfigKey } from '../lib/config.js'
 import { applyConfigChanges } from '../services.js'
-import { llmConfigured, llmProvider } from '../lib/llm.js'
+import { cloudFallbackProvider, llmConfigured, llmProvider } from '../lib/llm.js'
+import {
+  DEFAULT_LOCAL_LLM_FALLBACK_MODEL,
+  DEFAULT_LOCAL_LLM_FALLBACK_URL,
+  DEFAULT_LOCAL_LLM_MODEL,
+  DEFAULT_LOCAL_LLM_REASONING_EFFORT,
+  DEFAULT_LOCAL_LLM_URL,
+  listLocalModels,
+  validateLanBaseUrl,
+} from '../lib/local-llm.js'
 import { emailDigestStatus } from '../workers/email.js'
 import { emailImportConfig, emailImportStatus } from '../workers/email-import.js'
 import { wallpaperWorkerRunning } from '../workers/wallpaper.js'
@@ -19,7 +28,18 @@ function view() {
     fields: configView(),
     defaultTimeZone: SYSTEM_TIME_ZONE,
     status: {
-      ai: { provider: llmProvider(), configured: llmConfigured() },
+      ai: {
+        provider: llmProvider(),
+        configured: llmConfigured(),
+        cloudFallback: cloudFallbackProvider(),
+        local: {
+          primaryUrl: DEFAULT_LOCAL_LLM_URL,
+          primaryModel: DEFAULT_LOCAL_LLM_MODEL,
+          fallbackUrl: DEFAULT_LOCAL_LLM_FALLBACK_URL,
+          fallbackModel: DEFAULT_LOCAL_LLM_FALLBACK_MODEL,
+          reasoningEffort: DEFAULT_LOCAL_LLM_REASONING_EFFORT,
+        },
+      },
       digest: emailDigestStatus(),
       emailImport: { enabled: emailImportConfig() !== null, lastCheck: emailImportStatus() },
       wallpaper: { running: wallpaperWorkerRunning() },
@@ -56,6 +76,36 @@ configRouter.put(
     }
     logger.info({ changed: result.changed }, 'config: saved')   // names only, never values
     return c.json(view())
+  }
+)
+
+// POST /api/config/llm-models { baseUrl } -> { models: string[] }
+const probeSchema = z.object({
+  baseUrl: z.string().min(1).max(2000),
+})
+
+configRouter.post(
+  '/config/llm-models',
+  zValidator('json', probeSchema, (result, c) => {
+    if (!result.success) return c.json({ error: { code: 'validation_failed', message: 'Endpoint URL is required.' } }, 422)
+  }),
+  async (c) => {
+    const { baseUrl } = c.req.valid('json')
+    let normalized: string
+    try {
+      normalized = validateLanBaseUrl(baseUrl)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Invalid local/LAN URL.'
+      return c.json({ error: { code: 'validation_failed', message } }, 422)
+    }
+    try {
+      const models = await listLocalModels(normalized)
+      return c.json({ models })
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Endpoint unreachable.'
+      logger.warn({ err: message, baseUrl: normalized }, 'config: local LLM model probe failed')
+      return c.json({ error: { code: 'probe_failed', message } }, 502)
+    }
   }
 )
 

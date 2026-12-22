@@ -15,7 +15,8 @@ import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod'
 import { z } from 'zod'
 import { logger } from '../logger.js'
 import { parseLocalDate } from '../../shared/lib/date.js'
-import { LlmCallError, llmConfigured, llmProvider, openaiModel, openaiParse } from './llm.js'
+import { cloudFallbackProvider, LlmCallError, llmConfigured, llmProvider, openaiModel, openaiParse } from './llm.js'
+import { LocalLlmUnavailableError, localLlmParse } from './local-llm.js'
 
 export const EXTRACT_MODEL = 'claude-opus-5-5'
 const TIMEOUT_MS = 120_000
@@ -57,6 +58,7 @@ export interface ExtractRequest {
 export type ExtractModelFn = (req: ExtractRequest) => Promise<RawExtraction[]>
 
 export class ExtractorUnconfiguredError extends Error { name = 'ExtractorUnconfiguredError' }
+export class ExtractorUnavailableError extends Error { name = 'ExtractorUnavailableError' }
 export class ExtractorFailedError extends Error { name = 'ExtractorFailedError' }
 
 let modelImpl: ExtractModelFn | null = null
@@ -95,8 +97,22 @@ ${req.text}
   }
 }
 
-function realModel(): ExtractModelFn {
-  if (llmProvider() === 'openai') return openaiModelFn()
+function localModelFn(): ExtractModelFn {
+  return async (req) => {
+    const parsed = await localLlmParse({
+      instructions: systemPrompt(req),
+      input: `<document>
+${req.text}
+</document>`,
+      schema: ExtractionSchema,
+      schemaName: 'deadlines',
+      timeoutMs: TIMEOUT_MS,
+    }, 'extract')
+    return parsed.deadlines.map(d => ({ ...d, dateBasis: normalizeBasis(d.dateBasis) }))
+  }
+}
+
+function anthropicModelFn(): ExtractModelFn {
   const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY!, maxRetries: 1 })
   return async (req) => {
     const response = await client.messages.parse(
@@ -131,19 +147,49 @@ function realModel(): ExtractModelFn {
   }
 }
 
+function realModel(): ExtractModelFn {
+  const provider = llmProvider()
+  if (provider === 'openai') return openaiModelFn()
+  if (provider === 'anthropic') return anthropicModelFn()
+
+  const local = localModelFn()
+  return async (req) => {
+    try {
+      return await local(req)
+    } catch (err) {
+      if (err instanceof LocalLlmUnavailableError) {
+        if (provider === 'local') {
+          const cloud = cloudFallbackProvider()
+          if (cloud === 'openai') {
+            logger.warn({ err: err.message }, 'extract: local/LAN LLM unreachable; falling back to OpenAI')
+            return openaiModelFn()(req)
+          }
+          if (cloud === 'anthropic') {
+            logger.warn({ err: err.message }, 'extract: local/LAN LLM unreachable; falling back to Anthropic')
+            return anthropicModelFn()(req)
+          }
+        }
+        throw new ExtractorUnavailableError(err.message)
+      }
+      throw err
+    }
+  }
+}
+
 /**
  * Run the extraction and drop anything unusable: invalid/impossible dates are removed
  * (SAFE-03: parseLocalDate round-trip), exact duplicates are collapsed.
  */
 export async function extractDeadlines(req: ExtractRequest): Promise<RawExtraction[]> {
   if (modelImpl === null && !llmConfigured()) {
-    throw new ExtractorUnconfiguredError('No LLM API key is set')
+    throw new ExtractorUnconfiguredError('No LLM provider is configured')
   }
   const call = modelImpl ?? realModel()
   let raw: RawExtraction[]
   try {
     raw = await call(req)
   } catch (err) {
+    if (err instanceof ExtractorUnavailableError) throw err
     if (err instanceof ExtractorFailedError) throw err
     if (err instanceof LlmCallError) throw new ExtractorFailedError(err.message)
     if (err instanceof Anthropic.APIConnectionTimeoutError) {

@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { app } from '../index.js'
 import { sqlite } from '../db.js'
-import { __resetExtractModel, setExtractModel } from '../lib/deadline-extractor.js'
+import { __resetExtractModel, ExtractorUnavailableError, setExtractModel } from '../lib/deadline-extractor.js'
 import {
   __resetFetchMessages,
   __setFetchMessages,
@@ -73,8 +73,10 @@ describe('emailImportConfig', () => {
 
 describe('pollEmailImports + /api/email-imports', () => {
   let savedKey: string | undefined
+  let savedProvider: string | undefined
   beforeEach(() => {
     savedKey = process.env.ANTHROPIC_API_KEY
+    savedProvider = process.env.LLM_PROVIDER
     process.env.ANTHROPIC_API_KEY = 'test-key'
     sqlite.exec('DELETE FROM email_imports; DELETE FROM deadlines; DELETE FROM deadline_types')
     sqlite.prepare("INSERT INTO deadline_types (id, name, color) VALUES (2, 'Hearing', '#B91C1C'), (9, 'Other', '#374151')").run()
@@ -87,6 +89,8 @@ describe('pollEmailImports + /api/email-imports', () => {
     __resetFetchMessages()
     if (savedKey === undefined) delete process.env.ANTHROPIC_API_KEY
     else process.env.ANTHROPIC_API_KEY = savedKey
+    if (savedProvider === undefined) delete process.env.LLM_PROVIDER
+    else process.env.LLM_PROVIDER = savedProvider
   })
 
   it('EI1: records pending/rejected/failed emails, and never processes a message twice', async () => {
@@ -110,10 +114,18 @@ describe('pollEmailImports + /api/email-imports', () => {
     expect(sqlite.prepare('SELECT count(*) n FROM deadlines').get()).toEqual({ n: 0 })
   })
 
-  it('EI2: without an API key, verified emails are left for later (not recorded, not sent anywhere)', async () => {
+  it('EI2: without an API key (cloud provider), verified emails are left for later (not recorded, not sent anywhere)', async () => {
+    process.env.LLM_PROVIDER = 'anthropic'
     delete process.env.ANTHROPIC_API_KEY
     __setFetchMessages(async () => [rawEmail({ id: 'a' })])
     expect(await pollEmailImports(CFG)).toMatchObject({ added: 0, skippedNoKey: 1 })
+    expect(sqlite.prepare('SELECT count(*) n FROM email_imports').get()).toEqual({ n: 0 })
+  })
+
+  it('EI2b: when local/LAN LLM is temporarily unreachable, verified emails are left unrecorded to retry next poll', async () => {
+    setExtractModel(async () => { throw new ExtractorUnavailableError('WSL and LAN unreachable') })
+    __setFetchMessages(async () => [rawEmail({ id: 'a' })])
+    expect(await pollEmailImports(CFG)).toMatchObject({ added: 0, failed: 0, skippedUnavailable: 1 })
     expect(sqlite.prepare('SELECT count(*) n FROM email_imports').get()).toEqual({ n: 0 })
   })
 
